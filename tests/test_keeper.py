@@ -369,8 +369,12 @@ def test_echte_kader_mit_erfundenen_stammdaten():
                             for r in alle if r["id"] > 0}}
     k = keeper_mit_stammdaten(erfunden)
     assert (k["alter_stichtag"], k["alter_gewicht"]) == ("2026-09-29", "ros")
-    mit = [r for r in k["kader"] if r["alter"] is not None]
-    assert len(mit) == sum(1 for r in k["kader"] if r["id"] > 0) and all(r["nfl_jahr"] >= 1 for r in mit)
+    # Ins Profil zählt nur, wer Alter und Position hat (has_age): Der Kader heute ist der Tagesstand, die Positionen
+    # kommen aus dem Wochenpool von W3 – wer erst später geholt wurde und dort fehlt (seit 25.11.2026 einer bei
+    # Asse's), hat ein Alter, aber keine Position, und bleibt draußen (Echtdaten-Test: nur Invarianten, keine Zahlen)
+    mit = [r for r in k["kader"] if keeper.has_age(r)]
+    assert all(r["alter"] is not None for r in k["kader"] if r["id"] > 0) and all(r["nfl_jahr"] >= 1 for r in mit)
+    assert len(mit) == sum(1 for r in k["kader"] if r["id"] > 0 and r["pos"] is not None)
     assert all(r["alter"] is None for r in k["kader"] if r["id"] < 0)          # D/ST
     liga = k["liga"]["altersprofil"]
     assert liga["n"] == len(mit) == sum(t["altersprofil"]["n"] for t in k["teams"])
