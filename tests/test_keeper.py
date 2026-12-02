@@ -374,7 +374,7 @@ def test_echte_kader_mit_erfundenen_stammdaten():
     # Asse's), hat ein Alter, aber keine Position, und bleibt draußen (Echtdaten-Test: nur Invarianten, keine Zahlen)
     mit = [r for r in k["kader"] if keeper.has_age(r)]
     assert all(r["alter"] is not None for r in k["kader"] if r["id"] > 0) and all(r["nfl_jahr"] >= 1 for r in mit)
-    assert len(mit) == sum(1 for r in k["kader"] if r["id"] > 0 and r["pos"] is not None)
+    assert k["liga"]["altersprofil"]["n"] == sum(1 for r in k["kader"] if r["id"] > 0 and r["pos"] is not None)
     assert all(r["alter"] is None for r in k["kader"] if r["id"] < 0)          # D/ST
     liga = k["liga"]["altersprofil"]
     assert liga["n"] == len(mit) == sum(t["altersprofil"]["n"] for t in k["teams"])
