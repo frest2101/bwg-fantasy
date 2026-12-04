@@ -176,7 +176,8 @@
 {"id":"6397408c-7979-4d60-bbd5-f5d3af979bdd","type":"FREEAGENT","team_id":3,"datum":1796208025941,"periode":13,"items":[{"type":"ADD","player_id":4689936,"name":"Jake Bates","from_team_id":0,"to_team_id":3,"in_app":true},{"type":"DROP","player_id":3124679,"name":"Jason Sanders","from_team_id":3,"to_team_id":0,"in_app":true}]},
 {"id":"17740033-7433-4b84-b732-81f2562283e4","type":"FREEAGENT","team_id":1,"datum":1796248742806,"periode":13,"items":[{"type":"ADD","player_id":15683,"name":"Justin Tucker","from_team_id":0,"to_team_id":1,"in_app":true},{"type":"DROP","player_id":3929645,"name":"Juwan Johnson","from_team_id":1,"to_team_id":0,"in_app":true}]},
 {"id":"3b8d93b0-8d54-4bf5-a529-507c6f21bae8","type":"FREEAGENT","team_id":4,"datum":1796281152942,"periode":13,"items":[{"type":"ADD","player_id":4568490,"name":"RJ Harvey","from_team_id":0,"to_team_id":4,"in_app":true},{"type":"DROP","player_id":4241985,"name":"J.K. Dobbins","from_team_id":4,"to_team_id":0,"in_app":true}]},
-{"id":"1aaf3b30-2689-443c-bca4-342a743dda73","type":"FREEAGENT","team_id":8,"datum":1796296989734,"periode":13,"items":[{"type":"ADD","player_id":4428512,"name":"Kedon Slovis","from_team_id":0,"to_team_id":8,"in_app":true},{"type":"DROP","player_id":4430841,"name":"Carson Beck","from_team_id":8,"to_team_id":0,"in_app":true}]}
+{"id":"1aaf3b30-2689-443c-bca4-342a743dda73","type":"FREEAGENT","team_id":8,"datum":1796296989734,"periode":13,"items":[{"type":"ADD","player_id":4428512,"name":"Kedon Slovis","from_team_id":0,"to_team_id":8,"in_app":true},{"type":"DROP","player_id":4430841,"name":"Carson Beck","from_team_id":8,"to_team_id":0,"in_app":true}]},
+{"id":"7354c973-e943-4b4a-8872-a54db7a55db5","type":"FREEAGENT","team_id":2,"datum":1796417939208,"periode":13,"items":[{"type":"ADD","player_id":4040761,"name":"Devin Singletary","from_team_id":0,"to_team_id":2,"in_app":true},{"type":"DROP","player_id":4603186,"name":"Jack Bech","from_team_id":2,"to_team_id":0,"in_app":true}]}
 ],
-"aufstellungswechsel":{"1":61,"2":55,"3":31,"4":63,"5":69,"6":15,"7":48,"8":79,"9":71,"10":97}
+"aufstellungswechsel":{"1":61,"2":55,"3":31,"4":63,"5":70,"6":15,"7":48,"8":79,"9":71,"10":97}
 }
