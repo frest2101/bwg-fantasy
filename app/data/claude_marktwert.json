@@ -2,7 +2,7 @@
 "legende":"BWG Fantasy Liga (ESPN 1166555857): Marktwerte aller Spieler mit Wert als Gesamtrangliste. Werte: FantasyCalc (https://fantasycalc.com), Dynasty, Superflex, 10 Teams, PPR – Tauschpreise aus Ligen mit rund 300 gehaltenen Spielern; die BWG hält 120 (12 je Team). Oberhalb der keeper_linie passen sie, darunter überzeichnen sie. Keine Punktprognose; K und D/ST ohne Wert.",
 "legende_spalten":"team = Kürzel (teams) oder Status; rang/pos_rang = FantasyCalc gesamt/Position; trend30 = Wertänderung 30 Tage; redraft = Wert nur für diese Saison (null = keiner); ue_linie = wert − keeper_linie; alter am stand.alter_stichtag; herkunft = keeper, draft, waiver, free_agent, trade (null = frei). ROS und Form: claude.json.",
 "quelle":"Werte: FantasyCalc (https://fantasycalc.com); Namen, Teams und Herkunft: ESPN; Alter: nflverse (CC BY 4.0). Inoffizielle Auswertung.",
-"stand":{"saison":2026,"nach_woche":12,"marktwert":"2026-12-05T1238Z","pool_stand":"2026-12-05T2056Z","alter_stichtag":"2026-12-01"},
+"stand":{"saison":2026,"nach_woche":12,"marktwert":"2026-12-05T1238Z","pool_stand":"2026-12-05T2248Z","alter_stichtag":"2026-12-01"},
 "keeper_linie":1741,
 "keeper_zahl":12,
 "teams":{"ACB":"Asse's Cowboys","HJS":"Hugh Jass","SAM":"SaschaM","CRN":"cool runnings","RTZ":"Rotzleffe","TTY":"TeamTy","GLS":"gloane saubande","SGK":"SaureGurken","4DS":"4th Down Syndrom","DYN":"Dynamo"},
@@ -263,7 +263,7 @@
 ["Treylon Burks","WR","WSH","FREEAGENT",445,253,100,-200,6,-1296,26.7,null],
 ["Max Klare","TE","LAR","WAIVERS",438,254,37,117,null,-1303,23.4,null],
 ["Kimani Vidal","RB","LAC","FREEAGENT",433,255,69,-346,null,-1308,25.3,null],
-["MarShawn Lloyd","RB","GB","HJS",415,257,70,-301,null,-1326,25.9,"draft"],
+["MarShawn Lloyd","RB","GB","WAIVERS",415,257,70,-301,null,-1326,25.9,null],
 ["Ray Davis","RB","BUF","FREEAGENT",409,258,71,85,null,-1332,27.0,null],
 ["Tyler Higbee","TE","LAR","WAIVERS",407,259,38,-36,null,-1334,33.9,null],
 ["Oscar Delp","TE","NO","FREEAGENT",405,260,39,-58,null,-1336,23.3,null],
@@ -400,6 +400,6 @@
 ["Tyler Badie","RB","DEN","FREEAGENT",9,394,103,9,null,-1732,27.8,null],
 ["Dont'e Thornton Jr.","WR","LV","FREEAGENT",9,395,150,-104,null,-1732,24.0,null],
 ["Isaiah Williams","WR","NYJ","FREEAGENT",7,396,151,-50,null,-1734,25.8,null],
-["Ameer Abdullah","RB","JAX","FREEAGENT",1,397,104,-2,null,-1740,33.5,null]
+["Ameer Abdullah","RB","JAX","HJS",1,397,104,-2,null,-1740,33.5,"free_agent"]
 ]
 }
