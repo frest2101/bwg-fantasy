@@ -201,6 +201,15 @@ class Season:
         return self._get(("settings", self.through),
                          lambda: ef.load_json(ef.week_dir(self.season, self.through) / "mSettings.json")["settings"])
 
+    def latest_settings(self) -> dict:
+        """mSettings der jüngsten gespeicherten Woche (settings-Block), unabhängig von through: das Liga-Scoring laut
+        jüngstem Wochenabruf. ESPN rechnet nach einer Scoring-Änderung auch gespielte Wochen neu, die Stat-Korrekturen
+        übernehmen das für alle Wochen und Stände (Stat 105 seit dem Abruf von W6: Myles Price W3 12 → 6 Punkte) –
+        Vorjahres-Auszüge gleicht matchup.py deshalb mit diesem Scoring ab, nicht mit dem der Stand-Woche (deren Datei
+        bleibt beim Dienstag)."""
+        weeks = [w for w in ef.local_weeks(self.season) if (ef.week_dir(self.season, w) / "mSettings.json").exists()]
+        return self.at(max(weeks, default=self.through)).settings()
+
     def matchups(self, week: int) -> list[dict]:
         """Paarungen einer Woche (espn_fetch.load_week_matchups)."""
         return self._get(("matchups", week), lambda: ef.load_week_matchups(self.season, week))
