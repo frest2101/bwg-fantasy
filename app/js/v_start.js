@@ -53,6 +53,7 @@ function meinTeam(t, W, wk, laeuft, nfl, ctx) {
   const zeilen = [
     [U.rec(t), `${t.rang}. der Tabelle`, `${t.rang_division}. in ${div}`, U.ok(sim?.playoff) ? `Playoff ${U.po(U.sp(sim.playoff))}` : null].filter(Boolean).join(' · '),
     spiel(t, wk, laeuft, nfl),
+    szenario(t),
     bedarf(t, W),
   ];
   return h('section', {class: 'card mtz', 'aria-labelledby': 'mtz-h'},
@@ -75,8 +76,22 @@ function spiel(t, wk, laeuft, nfl) {
   // Siegchance wie in den Paarungen (U.game): Heimchance in Prozent, Gast = 100 − Heim
   const ph = U.ok(g.p_home) ? U.sp(g.p_home) : null, chance = ph == null ? null : heim ? ph : 100 - ph;
   const begonnen = nfl && nfl.offen < nfl.gesamt;
+  // Playoff-Chance mit Sieg / mit Niederlage (Simulation, sim.liga.naechstes): nur für das Spiel dieser Woche und nur, wenn es etwas ändert
+  const n = t.sim?.liga?.naechstes, ps = U.po(U.sp(n?.sieg?.playoff)), pn = U.po(U.sp(n?.niederlage?.playoff));
   return [`W${wk} `, ...gegen, chance != null ? `: Siegchance ${U.po(chance)}` : '', U.ib('siegchance', ''),
+    n?.woche === wk && ps !== pn ? [` · Playoff mit Sieg ${ps}, mit Niederlage ${pn} `, U.ib('naechstes', '')] : null,
     begonnen ? [' · läuft, Punkte unter ', h('a', {href: '#spieltag'}, 'Spieltag live')] : null];
+}
+
+// Szenarien der letzten Woche der Regular Season (teams.json › szenarien): nur Playoffs und Divisionssieg, Einzelheiten auf der Team-Seite
+function szenario(t) {
+  const e = S.szen?.teams?.find(x => x.team_id === t.team_id);
+  if (!e) return null;
+  const k = (x, z) => x.status === 'ja' ? 'sicher' : x.status === 'nein' ? (z === 'playoff' ? 'raus' : 'nicht möglich') : 'offen';
+  const teil = (z, name) => e.ziele[z] === 'ja' ? `${name} sicher` : e.ziele[z] === 'nein' ? (z === 'playoff' ? `${name} nicht mehr möglich` : null)
+    : `${name} mit Sieg ${k(e.sieg[z], z)}, mit Niederlage ${k(e.niederlage[z], z)}`;
+  const txt = [teil('playoff', 'Playoffs'), e.ziele.playoff === 'nein' ? null : teil('division', 'Divisionssieg')].filter(Boolean).join('; ');
+  return [h('a', {href: '#team/' + t.team_id}, `Szenarien W${S.szen.woche}`), `: ${txt} `, U.ib('szenarien', '')];
 }
 
 // Bedarf der nächsten Woche laut Tageslauf (waiver.json › bedarf_woche): Lücken je Slot, Ausfälle, Byes der Wochen danach

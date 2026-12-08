@@ -6,18 +6,25 @@ Beschluss Stephan 28.09.2026 (docs/auftraege/session4_vorbereitung.md §2) mit d
 - Erwartete All-Play-Quote Eᵢ = 1/(T − 1)·Σⱼ Φ((μᵢ − μⱼ)/(σ√2)) mit dem gepoolten σ (compute.pooled_sigma).
 - Rang nach μ; Trend nur zwischen zwei Wochen mit derselben P-Quelle, sonst „neu“ (None).
 - Playoff-Simulation: je Lauf μ̃ᵢ ~ N(μᵢ, σ²/(n + k)), dann PF je offene Woche ~ N(μ̃ᵢ + devᵢ,w, σ²); Seeding
-  „espn“ (W + 0,5·T, dann PF) oder „liga“ (Top 3 je Division, Divisionssieger auf 1–2).
-- Endplatz (Stufe 4, Session 9): das Feld „liga“ spielt W15–17 aus (play_bracket, Annahme zur ESPN-Mechanik), gespielte
-  Playoff-Spiele zählen wie ESPN sie meldet; daraus Endplatz-Verteilung und Draft-Position des Folgejahrs (umgekehrte
-  Endplatzierung, linear, ohne Lotterie), nach W17 die feste Reihenfolge (final_places).
+  „espn“ (W + 0,5·T, dann PF) oder „liga“ (Regelwerk 2026 v3.7 §8: Top 3 je Division, Seeds nach dem Platz in der
+  Division – 1–2 die Divisionssieger, 3/4 die Zweiten, 5/6 die Dritten, jeweils nach Bilanz, dann PF).
+- Endplatz (Stufe 4, Session 9): das Feld „liga“ spielt W15–17 aus (play_bracket: Ligaregel §8 mit Runde 1 über Kreuz
+  und Neusetzen in Runde 2, Trostrunde als Annahme zur ESPN-Mechanik), gespielte Playoff-Spiele zählen wie ESPN sie
+  meldet; daraus Endplatz-Verteilung und Draft-Position des Folgejahrs (umgekehrte Endplatzierung, linear, ohne
+  Lotterie), nach W17 die feste Reihenfolge (final_places).
+- Szenarien (08.12.2026): Bleibt nur noch eine Woche der Regular Season, zählt szenarien alle Ausgänge exakt ab –
+  je Team und eigenem Ergebnis, ob Playoffs, Divisionssieg (Bye) und Seed 1 sicher, unmöglich oder offen sind, und
+  wovon es abhängt (andere Spiele, bei gleicher Bilanz die Punkte).
 
 Reine Funktionen. σ und die Team-Werte übergibt compute.py (kein Import von compute). Gerechnet wird mit Decimal,
 nur Φ und die Simulation intern mit float; alle Ausgaben sind Decimal (gerundet wird erst beim Export).
 """
 
 import csv
+import itertools
 import math
 import random
+from collections import Counter
 from decimal import Decimal
 from pathlib import Path
 
@@ -29,8 +36,9 @@ K = 6                                    # k = σ²/E[(P − μ)²] mit der Proj
                                          # 29.09.2026: fest für die ganze Saison, Prüfung nur zwischen zwei Saisons)
 PRIOR_SHARE = Decimal("0.6")             # Anteil der Vorjahresabweichung vom Ligaschnitt, der im Prior bleibt
 RUNS = 10_000                            # Läufe der Playoff-Simulation
-SEEDINGS = ("liga", "espn")              # Standard „liga“: Top 3 je Division, Divisionssieger auf 1–2 (Regel 2026);
-                                         # „espn“: Top 6 gesamt nach W, dann PF (so setzt ESPN ohne Korrektur)
+SEEDINGS = ("liga", "espn")              # Standard „liga“: Top 3 je Division, Seeds nach dem Platz in der Division
+                                         # (Regelwerk 2026 v3.7 §8); „espn“: Top 6 gesamt nach W, dann PF (so setzt
+                                         # ESPN ohne Korrektur)
 QUELLE_VORJAHR, QUELLE_PROJEKTION = "vorjahr", "projektion"
 REDAKTION_DIR = ef.REPO_DIR / "data" / "redaktion"   # freigegebene Kernsätze: power_ranking_<saison>.csv
 KERNSATZ_FIELDS = ("woche", "slot", "kernsatz")
@@ -197,13 +205,26 @@ def bye_count(playoff_teams: int) -> int:
 
 
 # ---------------------------------------------------------------- Endplatz: Bracket W15–17 (Stufe 4)
-# Annahme zur ESPN-Mechanik (vor dem 15.12.2026 nicht belegbar; nach W15, W16 und W17 gegen die echten Paarungen
-# prüfen, Abweichungen meldet bracket_warnings): sechs Playoff-Teams, Seeds 1–2 mit Freilos in der ersten Runde, kein
-# Reseeding (mSettings playoffReseed false); Spiel um Platz 5 der beiden Verlierer der ersten Runde in der zweiten,
-# Finale und Spiel um Platz 3 in der dritten Runde; Trostrunde der vier übrigen als Leiter (nach jeder Runde: Sieger
-# 7–8 auf Platz 7, Sieger 9–10 auf 8, Verlierer 7–8 auf 9, Verlierer 9–10 auf 10). Gleichstand gewinnt der höhere Seed.
-BRACKET_FIELD, BRACKET_TEAMS, BRACKET_ROUNDS = 6, 10, 3
+# Ligaregel (Regelwerk 2026 v3.7 §8, Ligaarchiv v3.11; seit 08.12.2026 statt der Annahme „ohne Neusetzen“): sechs
+# Playoff-Teams, je Division die besten drei nach Bilanz (W + 0,5·T), Tiebreak Total Points For; Seed 1 = Sieger der
+# Regular Season, 2 = der andere Divisionssieger (beide Freilos in der ersten Runde), 3/4 = besserer/schlechterer
+# Divisionszweiter, 5/6 = besserer/schlechterer Divisionsdritter (liga_order). Runde 1 (W15) über Kreuz: Zweiter der
+# einen Division gegen den Dritten der anderen. Runde 2 (W16) neu gesetzt: Seed 1 gegen den schlechtesten verbliebenen
+# Seed, Seed 2 gegen den anderen Sieger; die Verlierer der Runde 1 spielen um Platz 5. W17: Finale und Spiel um Platz 3.
+# Annahme zur ESPN-Mechanik bleiben die Trostrunde der vier übrigen (Seeds 7–10 nach Stand) als Leiter (nach jeder
+# Runde: Sieger 7–8 auf Platz 7, Sieger 9–10 auf 8, Verlierer 7–8 auf 9, Verlierer 9–10 auf 10) und der Gleichstand
+# (gewinnt der höhere Seed). ESPN setzt selbst anders (mSettings playoffReseed false), der Commissioner korrigiert von
+# Hand – nach W15, W16 und W17 gegen die echten Paarungen prüfen, Abweichungen meldet bracket_warnings.
+BRACKET_FIELD, BRACKET_TEAMS, BRACKET_ROUNDS, BRACKET_DIVISIONS = 6, 10, 3, 2
 TIE = "T"
+
+
+def bracket_passt(division: list, playoff_teams: int, rounds: int) -> bool:
+    """Passt die Liga zum Bracket der Ligaregel? BRACKET_TEAMS Teams (division = Division je Team) in BRACKET_DIVISIONS
+    Divisionen mit je mindestens drei Teams, BRACKET_FIELD Playoff-Teams und BRACKET_ROUNDS Playoff-Wochen."""
+    sizes = Counter(division)
+    return (len(division) == BRACKET_TEAMS and playoff_teams == BRACKET_FIELD and rounds == BRACKET_ROUNDS
+            and len(sizes) == BRACKET_DIVISIONS and min(sizes.values()) >= BRACKET_FIELD // BRACKET_DIVISIONS)
 
 
 def playoff_weeks(settings: dict) -> list[int]:
@@ -238,37 +259,47 @@ def _other(a, b, winner):
     return b if winner == a else a
 
 
-def play_bracket(seeds: list, game) -> list:
-    """Endplätze 1–10 nach der Annahme oben. seeds = Teams in Seed-Reihenfolge 1–10 (1–6 Playoffs, 7–10 Trostrunde nach
-    Stand); game(runde, a, b) → Sieger, Runde 0–2 (W15–17); den Gleichstand entscheidet game nach dem Seed (der höhere
-    gewinnt). Die Aufrufe kommen Runde für Runde (trace_bracket verlässt sich darauf)."""
+def play_bracket(seeds: list, game, division) -> list:
+    """Endplätze 1–10 nach der Ligaregel oben. seeds = Teams in Seed-Reihenfolge 1–10 (1–6 Playoffs nach liga_order,
+    7–10 Trostrunde nach Stand); division[team] = Division des Teams (für Runde 1 über Kreuz); game(runde, a, b) →
+    Sieger, Runde 0–2 (W15–17); den Gleichstand entscheidet game nach dem Seed (der höhere gewinnt). Die Aufrufe kommen
+    Runde für Runde (trace_bracket verlässt sich darauf)."""
     s = seeds
+    rank = {t: i for i, t in enumerate(s)}
+
+    def by_seed(a, b) -> tuple:
+        return (a, b) if rank[a] < rank[b] else (b, a)
 
     def ladder(r: int, lad: list) -> list:
         top, bottom = game(r, lad[0], lad[1]), game(r, lad[2], lad[3])
         return [top, bottom, _other(lad[0], lad[1], top), _other(lad[2], lad[3], bottom)]
 
-    # Runde 1: 3 gegen 6, 4 gegen 5 (Seeds 1–2 Freilos); Trostrunde 7–8 und 9–10
-    w36, w45 = game(0, s[2], s[5]), game(0, s[3], s[4])
+    # Runde 1 über Kreuz (Seeds 1–2 Freilos): Seed 3 gegen den Dritten der anderen Division, Seed 4 gegen den übrigen
+    # Dritten; Trostrunde 7–8 und 9–10
+    opp3 = s[5] if division[s[4]] == division[s[2]] else s[4]
+    opp4 = s[4] if opp3 == s[5] else s[5]
+    w3, w4 = game(0, s[2], opp3), game(0, s[3], opp4)
     lad = ladder(0, s[6:10])
-    # Runde 2: 1 gegen Sieger 4–5, 2 gegen Sieger 3–6; Spiel um Platz 5 der Verlierer der Runde 1
-    l36, l45 = _other(s[2], s[5], w36), _other(s[3], s[4], w45)
-    semi1, semi2 = game(1, s[0], w45), game(1, s[1], w36)
-    fifth = game(1, *sorted((l36, l45), key=s.index))
+    # Runde 2 neu gesetzt: Seed 1 gegen den schlechteren Sieger der Runde 1, Seed 2 gegen den besseren; Spiel um Platz 5
+    # der Verlierer der Runde 1
+    l3, l4 = _other(s[2], opp3, w3), _other(s[3], opp4, w4)
+    better, worse = by_seed(w3, w4)
+    semi1, semi2 = game(1, s[0], worse), game(1, s[1], better)
+    fifth = game(1, *by_seed(l3, l4))
     lad = ladder(1, lad)
     # Runde 3: Finale, Spiel um Platz 3
-    lost1, lost2 = _other(s[0], w45, semi1), _other(s[1], w36, semi2)
-    champ = game(2, *sorted((semi1, semi2), key=s.index))
-    third = game(2, *sorted((lost1, lost2), key=s.index))
+    lost1, lost2 = _other(s[0], worse, semi1), _other(s[1], better, semi2)
+    champ = game(2, *by_seed(semi1, semi2))
+    third = game(2, *by_seed(lost1, lost2))
     lad = ladder(2, lad)
     return [champ, _other(semi1, semi2, champ), third, _other(lost1, lost2, third),
-            fifth, _other(l36, l45, fifth)] + lad
+            fifth, _other(l3, l4, fifth)] + lad
 
 
-def trace_bracket(seeds: list, decided: dict, weeks: list[int]) -> tuple[dict, list | None, list]:
+def trace_bracket(seeds: list, decided: dict, weeks: list[int], division) -> tuple[dict, list | None, list]:
     """Bracket nur aus entschiedenen Spielen (decided wie playoff_games): Paarungen je Woche, soweit sie feststehen
     (bis einschließlich der ersten Runde mit offenem Spiel), Endplätze (None, solange ein Spiel offen ist oder ESPN
-    ein Unentschieden meldet) und die Unentschieden [(Woche, a, b)]."""
+    ein Unentschieden meldet) und die Unentschieden [(Woche, a, b)]. division[team] wie in play_bracket."""
     rank = {t: i for i, t in enumerate(seeds)}
     pairs: dict[int, set] = {w: set() for w in weeks}
     state = {"open": len(weeks)}
@@ -287,17 +318,24 @@ def trace_bracket(seeds: list, decided: dict, weeks: list[int]) -> tuple[dict, l
             return res
         return a if rank[a] < rank[b] else b
 
-    places = play_bracket(seeds, game)
+    places = play_bracket(seeds, game, division)
     known = {w: pairs[w] for i, w in enumerate(weeks) if i <= state["open"] and i < len(weeks)}
     return known, places if state["open"] == len(weeks) and not ties else None, ties
 
 
-def bracket_warnings(known: dict, espn_pairs: dict, ties: list) -> list[str]:
-    """Abweichungen der ESPN-Paarungen von der Annahme (je Woche, die ESPN schon angelegt hat) und Unentschieden laut
-    ESPN – beides heißt: Annahme prüfen, Stephan fragen (Auftrag Session 9, Schritte 7 und 8). Nur team_ids."""
+def bracket_warnings(known: dict, espn_pairs: dict, ties: list, gespielt: set | None = None) -> list[str]:
+    """Abweichungen der ESPN-Paarungen von der Ligaregel samt Annahme zur Trostrunde (je Woche, die ESPN schon angelegt
+    hat) und Unentschieden laut ESPN – beides heißt: prüfen, Stephan fragen (Auftrag Session 9, Schritte 7 und 8).
+    gespielt = Wochen mit gewertetem Spiel; für eine Woche ohne (nur wenn gespielt angegeben ist) heißt die Warnung
+    „noch kein Spiel gewertet“: Die Paarungen stammen aus dem einmaligen Abruf der Stand-Woche und können ESPNs Vorgabe
+    vor der Korrektur des Commissioners sein (Gegenprüfung 08.12.2026). Nur team_ids."""
     fmt = lambda ps: ", ".join("–".join(map(str, sorted(p))) for p in sorted(ps, key=sorted))  # noqa: E731
-    out = [f"Playoffs W{w}: Paarungen laut ESPN ({fmt(espn_pairs[w])}) weichen von der Annahme ({fmt(rule)}) ab – "
-           f"Annahme prüfen (CLAUDE.md, Playoff-Simulation), Stephan fragen"
+    out = [f"Playoffs W{w}: Paarungen laut ESPN ({fmt(espn_pairs[w])}) weichen von der Ligaregel mit der Annahme zur "
+           f"Trostrunde ({fmt(rule)}) ab – "
+           + ("noch kein Spiel gewertet: Stand des Abrufs der Stand-Woche, vielleicht ESPNs Vorgabe vor der Korrektur "
+              "des Commissioners; die Rechnung bleibt bei der Ligaregel, ESPN live prüfen"
+              if gespielt is not None and w not in gespielt else
+              "Paarungen und Annahme prüfen (CLAUDE.md, Playoff-Simulation), Stephan fragen")
            for w, rule in sorted(known.items()) if w in espn_pairs and espn_pairs[w] != rule]
     out += [f"Playoffs W{w}: ESPN meldet ein Unentschieden zwischen Team {a} und Team {b} – Endplatz offen, Stephan fragen"
             for w, a, b in ties]
@@ -305,19 +343,20 @@ def bracket_warnings(known: dict, espn_pairs: dict, ties: list) -> list[str]:
 
 
 def liga_order(order: list, division: list, playoff_teams: int) -> tuple[list, list]:
-    """Seeding „liga“ aus der Rangfolge order (bester zuerst; Einträge sind Indizes in division): Divisionssieger
-    zuerst, dann die übrigen der besten playoff_teams/Divisionen je Division nach Stand, aufgefüllt nach Stand – danach
-    alle übrigen nach Stand (Trostrunde). Rückgabe (alle Teams in Seed-Reihenfolge, Divisionssieger)."""
-    divisions = sorted(set(division))
+    """Seeding „liga“ (Regelwerk 2026 v3.7 §8) aus der Rangfolge order (bester zuerst nach Bilanz W + 0,5·T, dann PF;
+    Einträge sind Indizes oder team_ids, division[i] die Division): je Division die besten playoff_teams/Divisionen,
+    gesetzt nach dem Platz in der Division – erst die Divisionssieger, dann die Zweiten, dann die Dritten, je Platz nach
+    Stand (Seed 1 ist so der Sieger der Regular Season); fehlen Plätze (Division zu klein), aufgefüllt nach Stand –
+    danach alle übrigen nach Stand (Trostrunde). Rückgabe (alle Teams in Seed-Reihenfolge, Divisionssieger)."""
+    divisions = sorted(set(division[i] for i in order))
     per_division = playoff_teams // len(divisions) if divisions else 0
-    winners, seen = [], set()
+    place, seen = {}, Counter()
     for i in order:
-        if division[i] not in seen:
-            seen.add(division[i])
-            winners.append(i)
-    qualified = {i for d in divisions for i in [j for j in order if division[j] == d][:per_division]}
-    liga = winners + [i for i in order if i in qualified and i not in winners]
-    liga += [i for i in order if i not in liga][:max(0, playoff_teams - len(liga))]  # falls Divisionen ungleich
+        place[i] = seen[division[i]]
+        seen[division[i]] += 1
+    liga = sorted((i for i in order if place[i] < per_division), key=place.__getitem__)   # stabil: je Platz nach Stand
+    winners = [i for i in order if place[i] == 0]
+    liga += [i for i in order if i not in liga][:max(0, playoff_teams - len(liga))]      # falls Divisionen zu klein
     return liga + [i for i in order if i not in liga], winners
 
 
@@ -328,17 +367,21 @@ def simulate(teams: list[dict], games: list[dict], mu: dict[int, Decimal], sigma
 
     teams: Zeilen mit team_id, division, games, w, t, pf (Stand nach Woche N); games: open_games; mu: μ je Team.
     Je Lauf μ̃ᵢ ~ N(μᵢ, σ²/(nᵢ + k)), dann je offene Woche w PFᵢ,w ~ N(μ̃ᵢ + devᵢ,w, σ²), devᵢ,w aus p_dev (sonst 0).
-    Mehr PF gewinnt, gleich = T. Stand = (W + 0,5·T, PF). „liga“ (Regel 2026, der Commissioner setzt nach W14
-    nötigenfalls von Hand): je Division die besten playoff_teams/Divisionen (6/2 = 3), die Divisionssieger auf Seed 1–2,
-    die übrigen nach Stand; „espn“: die besten playoff_teams nach Stand. Byes = Seeds 1…bye_count.
+    Mehr PF gewinnt, gleich = T. Stand = (W + 0,5·T, PF). „liga“ (Regelwerk 2026 v3.7 §8, liga_order; der Commissioner
+    setzt nach W14 von Hand, weil ESPN anders setzt): je Division die besten playoff_teams/Divisionen (6/2 = 3), gesetzt
+    nach dem Platz in der Division (Divisionssieger auf Seed 1–2, Zweite auf 3–4, Dritte auf 5–6, je Platz nach Stand);
+    „espn“: die besten playoff_teams nach Stand. Byes = Seeds 1…bye_count.
     Ausgabe je Seeding und Team: playoff, division, bye (Anteile 0–1), restsiege (Ø W + 0,5·T in den offenen
-    Spielen), seeds (Anteil je Seed 1…playoff_teams) – als Decimal, exakt aus den Zählern.
+    Spielen), seeds (Anteil je Seed 1…playoff_teams) – als Decimal, exakt aus den Zählern. „liga“ trägt dazu je Team
+    mit offenem Spiel naechstes = {"woche", "gegner", "p_sieg", "sieg", "niederlage"}: Anteil der Läufe, in denen das
+    Team sein nächstes Spiel gewinnt, und Playoff-, Divisions- und Seed-1-Anteil unter den Läufen mit Sieg bzw.
+    Niederlage (Unentschieden zählen nicht; ohne Lauf im Zweig None) – dieselben Läufe, kein eigener Zufall.
     Endplatz (Stufe 4): bracket = {"weeks": Playoff-Wochen, "entschieden": playoff_games[0]}; passt die Liga zum Bracket
-    (BRACKET_TEAMS Teams, BRACKET_FIELD Playoff-Teams, BRACKET_ROUNDS Wochen), spielt jeder Lauf das Feld „liga“ nach
-    play_bracket aus: entschiedene Spiele zählen wie ESPN sie meldet (TIE: höherer Seed), offene mit
-    PF ~ N(μ̃ + dev, σ²) aus einem eigenen Zufallsstrom (die Läufe der Regular Season bleiben gleich). „liga“ trägt dann
-    zusätzlich endplatz (Anteil je Platz 1–10), pick (erwartete Draft-Position des Folgejahrs = Ø (11 − Endplatz)),
-    pick1 (Anteil Endplatz 10) und pick_top3 (Anteil Endplatz 8–10); „espn“ bekommt keine Endplatz-Verteilung.
+    (bracket_passt), spielt jeder Lauf das Feld „liga“ nach play_bracket aus: entschiedene Spiele zählen wie ESPN sie
+    meldet (TIE: höherer Seed), offene mit PF ~ N(μ̃ + dev, σ²) aus einem eigenen Zufallsstrom (die Läufe der Regular
+    Season bleiben gleich). „liga“ trägt dann zusätzlich endplatz (Anteil je Platz 1–10), pick (erwartete Draft-Position
+    des Folgejahrs = Ø (11 − Endplatz)), pick1 (Anteil Endplatz 10) und pick_top3 (Anteil Endplatz 8–10); „espn“
+    bekommt keine Endplatz-Verteilung.
     """
     if runs < 1:
         raise ValueError("runs muss mindestens 1 sein")
@@ -357,9 +400,17 @@ def simulate(teams: list[dict], games: list[dict], mu: dict[int, Decimal], sigma
              [(float(dev.get(g["home"], {}).get(w, 0)), float(dev.get(g["away"], {}).get(w, 0))) for w in g["weeks"]])
             for g in games]
     byes = bye_count(playoff_teams)
+    # nächstes Spiel je Team (erstes offenes nach Periode): Ergebnis je Lauf für die bedingten Anteile („naechstes“)
+    first_of_game = [[] for _ in plan]
+    next_game = {}
+    for gi, g in enumerate(games):
+        for i, home in ((idx[g["home"]], True), (idx[g["away"]], False)):
+            if i not in next_game:
+                next_game[i] = (gi, home)
+                first_of_game[gi].append((i, home))
+    branch_counts = {i: {res: [0, 0, 0, 0] for res in ("sieg", "niederlage")} for i in next_game}  # n, PO, Div, S1
     # Endplatz (Stufe 4): nur wenn die Liga zum Bracket passt; eigener Zufallsstrom für die Playoff-Wochen
-    with_bracket = (bracket is not None and size == BRACKET_TEAMS and playoff_teams == BRACKET_FIELD
-                    and len(bracket["weeks"]) == BRACKET_ROUNDS)
+    with_bracket = bracket is not None and bracket_passt(division, playoff_teams, len(bracket["weeks"]))
     if with_bracket:
         b_weeks, decided = bracket["weeks"], bracket["entschieden"]
         b_gauss = random.Random(seed * 1000 + 17).gauss
@@ -374,7 +425,8 @@ def simulate(teams: list[dict], games: list[dict], mu: dict[int, Decimal], sigma
     for _ in range(runs):
         mt = [gauss(m, sd) for m, sd in zip(mu0, sd_mu)]
         hw, pf = half_wins0[:], pf0[:]
-        for h, a, devs in plan:
+        branch = {}
+        for gi, (h, a, devs) in enumerate(plan):
             ph = pa = 0.0
             for dh, da in devs:
                 ph += gauss(mt[h] + dh, s)
@@ -388,6 +440,9 @@ def simulate(teams: list[dict], games: list[dict], mu: dict[int, Decimal], sigma
             else:
                 hw[h] += 1
                 hw[a] += 1
+            for i, home in first_of_game[gi]:
+                if ph != pa:
+                    branch[i] = "sieg" if (ph > pa) == home else "niederlage"
         order = sorted(range(size), key=lambda i: (hw[i], pf[i]), reverse=True)  # stabil: Gleichstand nach team_id
         liga, winners = liga_order(order, division, playoff_teams)
         for i in winners:
@@ -399,6 +454,14 @@ def simulate(teams: list[dict], games: list[dict], mu: dict[int, Decimal], sigma
                 counts[i][pos] += 1
         for i in range(size):
             half_wins_sum[i] += hw[i]
+        if branch:
+            playoff_set, winner_set = set(seeded["liga"]), set(winners)
+            for i, res in branch.items():
+                c = branch_counts[i][res]
+                c[0] += 1
+                c[1] += i in playoff_set
+                c[2] += i in winner_set
+                c[3] += bool(seeded["liga"]) and seeded["liga"][0] == i
         if with_bracket:
             rank = {i: r for r, i in enumerate(liga)}
 
@@ -412,11 +475,21 @@ def simulate(teams: list[dict], games: list[dict], mu: dict[int, Decimal], sigma
                         return a if pa > pb else b
                 return a if rank[a] < rank[b] else b   # Gleichstand (auch TIE laut ESPN): höherer Seed
 
-            for place, i in enumerate(play_bracket(liga, game)):
+            for place, i in enumerate(play_bracket(liga, game, division)):
                 place_counts[i][place] += 1
 
     def share(count: int) -> Decimal:
         return Decimal(count) / runs
+
+    def naechstes(i: int) -> dict:
+        gi, home = next_game[i]
+        g = games[gi]
+        cnt = branch_counts[i]
+        n = cnt["sieg"][0] + cnt["niederlage"][0]
+        return {"woche": g["weeks"][0], "gegner": g["away"] if home else g["home"],
+                "p_sieg": Decimal(cnt["sieg"][0]) / n if n else None,
+                **{res: {"playoff": Decimal(c[1]) / c[0], "division": Decimal(c[2]) / c[0],
+                         "seed1": Decimal(c[3]) / c[0]} if c[0] else None for res, c in cnt.items()}}
 
     result = {}
     for name in SEEDINGS:
@@ -428,6 +501,8 @@ def simulate(teams: list[dict], games: list[dict], mu: dict[int, Decimal], sigma
                 "restsiege": Decimal(half_wins_sum[i] - runs * half_wins0[i]) / (2 * runs),
                 "seeds": [share(c) for c in counts],
             }
+            if name == "liga" and i in next_game:
+                result[name][t]["naechstes"] = naechstes(i)
             if with_bracket and name == "liga":
                 places = place_counts[i]
                 result[name][t].update(
@@ -435,6 +510,242 @@ def simulate(teams: list[dict], games: list[dict], mu: dict[int, Decimal], sigma
                     pick=Decimal(sum(c * (size - p) for p, c in enumerate(places))) / runs,   # Pick = 11 − Endplatz
                     pick1=share(places[-1]), pick_top3=share(sum(places[-3:])))
     return result
+
+
+# ---------------------------------------------------------------- Szenarien der letzten Woche (08.12.2026)
+# Bleibt von der Regular Season nur eine Periode, in der jedes Team genau einmal spielt, zählt szenarien alle Ausgänge
+# exakt ab (ohne Unentschieden): je Kombination der Sieger die möglichen Seedings „liga“ (Regel wie liga_order, eigene
+# Aufzählung in tops/tiers; test_szenarien_gegen_zufallspunkte vergleicht beide). Die Punkte der
+# Woche sind dabei frei – jede reelle Zahl, nur hat der Sieger mehr als der Verlierer; bei gleicher Bilanz entscheiden
+# die Total Points For. Ob eine Reihenfolge zu den Siegern passt, ist ein System strikter Differenz-Ungleichungen in den
+# Wochenpunkten (_loesung, Bellman–Ford). „Möglich“ heißt deshalb rechnerisch möglich, auch bei großem Rückstand –
+# den zeigt der Abstand der PF vor der Woche, die Chance laut Simulation steht in sim.liga[t]["naechstes"].
+SZENARIO_ZIELE = ("playoff", "division", "seed1")   # Playoffs, Divisionssieg (bei 6 aus 2 Divisionen = Freilos), Seed 1
+SZENARIO_GRENZE = 200_000                # Obergrenze der Prüfungen je Aufruf; darüber keine Szenarien (None)
+
+
+class _ZuViele(Exception):
+    pass
+
+
+def _loesung(n: int, edges: list) -> list | None:
+    """Werte x₀…xₙ₋₁ mit x_v − x_u < w je Kante (u, v, w, 1) bzw. ≤ w je Kante (u, v, w, 0), oder None, wenn es keine
+    gibt. Bellman–Ford von einer gedachten Quelle (Abstand 0 zu allen) mit lexikographischen Gewichten (w, −1) für
+    strikte Kanten (w − ε): unlösbar genau dann, wenn ein Kreis Σ w < 0 hat oder Σ w = 0 mit einer strikten Kante.
+    Ergebnis je Knoten (d, e) für x = d + e·ε mit hinreichend kleinem ε > 0."""
+    dist = [(ZERO, 0)] * n
+    for _ in range(n + 1):
+        changed = False
+        for u, v, w, strict in edges:
+            cand = (dist[u][0] + w, dist[u][1] - strict)
+            if cand < dist[v]:
+                dist[v] = cand
+                changed = True
+        if not changed:
+            return dist
+    return None
+
+
+def _orders(group: list, hw: dict):
+    """Alle Reihenfolgen von group, in denen die Bilanz (halbe Siege hw) nicht steigt."""
+    blocks = {}
+    for t in group:
+        blocks.setdefault(hw[t], []).append(t)
+    for parts in itertools.product(*(itertools.permutations(blocks[h]) for h in sorted(blocks, reverse=True))):
+        yield [t for part in parts for t in part]
+
+
+def _dnf(target: set, allowed: set, n_vars: int) -> list[tuple]:
+    """Kürzeste ODER-Liste von UND-Bedingungen über n_vars Spiele (Belegung = Tupel von Bits, Bedingung = Tupel mit
+    0, 1 oder None), die jede Belegung in target abdeckt und keine außerhalb von allowed: Primimplikanten, dann eine
+    kleinste Überdeckung (vollständig gesucht; Bedingungen dürfen sich überschneiden) mit möglichst wenigen Bedingungen
+    und Literalen. [()]-artig: eine Bedingung nur aus None = immer."""
+    if not target:
+        return []
+
+    def cover(term):
+        return frozenset(a for a in itertools.product((0, 1), repeat=n_vars)
+                         if all(b is None or a[i] == b for i, b in enumerate(term)))
+
+    terms = {term: cover(term) for term in itertools.product((0, 1, None), repeat=n_vars)}
+    valid = {term for term, cov in terms.items() if cov <= allowed and cov & target}
+    primes = [term for term in valid
+              if not any(term[:i] + (None,) + term[i + 1:] in valid for i, b in enumerate(term) if b is not None)]
+    literals = lambda sel: sum(b is not None for term in sel for b in term)  # noqa: E731
+    best: list = []
+
+    def search(uncovered: frozenset, chosen: list):
+        nonlocal best
+        if best and (len(chosen), literals(chosen)) >= (len(best), literals(best)):
+            return
+        if not uncovered:
+            best = list(chosen)
+            return
+        x = min(uncovered)
+        candidates = sorted((p for p in primes if x in terms[p]),
+                            key=lambda p: (-len(terms[p] & uncovered), -p.count(None), [2 if b is None else b for b in p]))
+        for term in candidates:
+            search(uncovered - terms[term], chosen + [term])
+
+    search(frozenset(target), [])
+    return sorted(best, key=lambda term: (sum(b is not None for b in term), [2 if b is None else b for b in term]))
+
+
+def szenarien(teams: list[dict], games: list[dict], playoff_teams: int) -> dict | None:
+    """Szenarien der letzten offenen Woche der Regular Season (siehe oben).
+
+    teams: compute_teams-Zeilen (team_id, division, w, t, pf); games: open_games. Nur wenn alle offenen Spiele in einer
+    Periode liegen, jedes Team genau einmal spielt und die Divisionen zum Seeding passen (playoff_teams durch die Zahl der
+    Divisionen teilbar, jede Division mindestens so groß wie ihre Playoff-Plätze), sonst None (auch, wenn es mehr als
+    SZENARIO_GRENZE Prüfungen bräuchte).
+    Ergebnis {"woche", "spiele": [{"id", "home", "away"}], "teams": [{"team_id", "gegner", "heim", "ziele": {Ziel:
+    Status}, "seeds", "sieg": Zweig, "niederlage": Zweig}]}, Zweig = {"seeds", Ziel: {"status", "wege", "punkte",
+    "gegen"}}; Status ja (sicher), nein (unmöglich) oder offen; seeds = mögliche Seeds aufsteigend, 0 = draußen.
+    wege (nur bei offen): Bedingungen, unter denen das Ziel sicher ist; punkte: Bedingungen, unter denen die Punkte
+    entscheiden (gelesen nach den wegen, „sonst“, und dürfen deren Ausgänge mit abdecken); beide als ODER-Liste von
+    UND-Listen [Sieger, Verlierer] der anderen Spiele, die leere UND-Liste heißt „in jedem Fall“. gegen: Teams mit
+    gleicher Bilanz, an deren PF-Vergleich mit dem Team das Ziel in einem offenen Ausgang hängt (für Playoffs und
+    Division aus der eigenen Division), mit abstand = PF des Teams − PF des anderen vor der Woche.
+    """
+    if not games or len({g["period"] for g in games}) != 1:
+        return None
+    ids = sorted(t["team_id"] for t in teams)
+    by_id = {t["team_id"]: t for t in teams}
+    played = Counter(t for g in games for t in (g["home"], g["away"]))
+    if sorted(played) != ids or set(played.values()) != {1}:
+        return None
+    divisions = sorted({by_id[t]["division"] for t in ids})
+    members = {d: [t for t in ids if by_id[t]["division"] == d] for d in divisions}
+    k = playoff_teams // len(divisions)
+    if k < 1 or playoff_teams % len(divisions) or min(len(m) for m in members.values()) < k:
+        return None
+    node = {t: i for i, t in enumerate(ids)}
+    pf = {t: by_id[t]["pf"] for t in ids}
+    hw0 = {t: 2 * by_id[t]["w"] + by_id[t]["t"] for t in ids}
+    budget = [SZENARIO_GRENZE]
+
+    def ok(edges: list) -> bool:
+        budget[0] -= 1
+        if budget[0] < 0:
+            raise _ZuViele
+        return _loesung(len(ids), edges) is not None
+
+    def above(a, b):   # a vor b bei gleicher Bilanz: PF_a + s_a > PF_b + s_b ⇔ s_b − s_a < PF_a − PF_b
+        return node[a], node[b], pf[a] - pf[b], 1
+
+    def tops(d, hw, base) -> list:
+        """Die möglichen besten k der Division d in Reihenfolge, je mit den Kanten, die sie verlangen."""
+        out = []
+
+        def rec(seq, rem, edges):
+            if len(seq) == k:
+                out.append((seq, edges))
+                return
+            best = max(hw[t] for t in rem)
+            for c in (t for t in rem if hw[t] == best):
+                extra = [above(c, r) for r in rem if r != c and hw[r] == best]
+                if extra and not ok(base + edges + extra):
+                    continue
+                rec(seq + [c], [r for r in rem if r != c], edges + extra)
+        rec([], members[d], [])
+        return out
+
+    def seedings(hw, base) -> set:
+        found = set()
+        for combo in itertools.product(*(tops(d, hw, base) for d in divisions)):
+            edges = base + [e for _, es in combo for e in es]
+            if len(combo) > 1 and any(es for _, es in combo) and not ok(edges):
+                continue
+
+            def tiers(j, edges, seeds):
+                if j == k:
+                    found.add(tuple(seeds))
+                    return
+                for perm in _orders([seq[j] for seq, _ in combo], hw):
+                    extra = [above(a, b) for a, b in zip(perm, perm[1:]) if hw[a] == hw[b]]
+                    if extra and not ok(edges + extra):
+                        continue
+                    tiers(j + 1, edges + extra, seeds + perm)
+            tiers(0, edges, [])
+        return found
+
+    m = len(games)
+
+    def winners_of(mask):   # Bit j = 1: Heimteam von Spiel j gewinnt
+        return [(g["home"], g["away"]) if mask >> j & 1 else (g["away"], g["home"]) for j, g in enumerate(games)]
+
+    def setup(mask):
+        hw = dict(hw0)
+        for w, _ in winners_of(mask):
+            hw[w] += 2
+        return hw, [(node[w], node[l], ZERO, 1) for w, l in winners_of(mask)]   # s_l − s_w < 0
+
+    n_div = len(divisions)
+    reached = {"playoff": lambda t, out: t in out, "division": lambda t, out: t in out[:n_div],
+               "seed1": lambda t, out: out[0] == t}
+
+    def ziel_item(t, ziel, masks, others, outcomes) -> dict:
+        status = {}
+        for mask in masks:
+            hits = {reached[ziel](t, out) for out in outcomes[mask]}
+            status[mask] = "ja" if hits == {True} else "nein" if hits == {False} else "offen"
+        values = set(status.values())
+        item = {"status": next(iter(values)) if len(values) == 1 else "offen"}
+        if item["status"] != "offen":
+            return item
+
+        def literals(term):   # Bit 1: Heimteam gewinnt
+            return [[games[j]["home"], games[j]["away"]] if b else [games[j]["away"], games[j]["home"]]
+                    for j, b in zip(others, term) if b is not None]
+        sub = {mask: tuple(mask >> j & 1 for j in others) for mask in masks}
+        ja = {sub[mask] for mask, s in status.items() if s == "ja"}
+        offen = {sub[mask] for mask, s in status.items() if s == "offen"}
+        item["wege"] = [literals(term) for term in _dnf(ja, ja, len(others))]
+        item["punkte"] = [literals(term) for term in _dnf(offen, ja | offen, len(others))]
+        gegen = set()
+        for mask in (mk for mk, s in status.items() if s == "offen"):
+            hw, base = setup(mask)
+            # x zählt nur, wenn genau am PF-Vergleich mit x das Ziel hängt: Von den übrigen Teams gleicher Bilanz liegen
+            # gerade so viele vor t, wie Platz ist (frei), und beide Reihenfolgen von t und x sind dabei machbar. Ein Team,
+            # das nur zusammen mit einem anderen vorbeizieht, entscheidet nie allein (Gegenprüfung 08.12.2026).
+            bereich = [x for x in ids if ziel == "seed1" or by_id[x]["division"] == by_id[t]["division"]]
+            gleich = [x for x in bereich if x != t and hw[x] == hw[t]]
+            frei = (k - 1 if ziel == "playoff" else 0) - sum(hw[x] > hw[t] for x in bereich)
+            for x in gleich:
+                if x in gegen or frei < 0:
+                    continue
+                rest = [y for y in gleich if y != x]
+                for vor in itertools.combinations(rest, frei):
+                    fix = [above(y, t) for y in vor] + [above(t, y) for y in rest if y not in vor]
+                    if ok(base + fix + [above(t, x)]) and ok(base + fix + [above(x, t)]):
+                        gegen.add(x)
+                        break
+        item["gegen"] = sorted(({"team_id": x, "abstand": pf[t] - pf[x]} for x in gegen),
+                               key=lambda g: (g["abstand"], g["team_id"]))
+        return item
+
+    try:
+        outcomes = {mask: seedings(*setup(mask)) for mask in range(1 << m)}
+        result = []
+        for t in ids:
+            gi = next(j for j, g in enumerate(games) if t in (g["home"], g["away"]))
+            home = games[gi]["home"] == t
+            others = [j for j in range(m) if j != gi]
+            entry = {"team_id": t, "gegner": games[gi]["away"] if home else games[gi]["home"], "heim": home}
+            for res in ("sieg", "niederlage"):
+                bit = 1 if (res == "sieg") == home else 0
+                masks = [mask for mask in range(1 << m) if (mask >> gi & 1) == bit]
+                entry[res] = {"seeds": sorted({out.index(t) + 1 if t in out else 0
+                                               for mask in masks for out in outcomes[mask]})}
+                entry[res].update({ziel: ziel_item(t, ziel, masks, others, outcomes) for ziel in SZENARIO_ZIELE})
+            status = {z: {entry[res][z]["status"] for res in ("sieg", "niederlage")} for z in SZENARIO_ZIELE}
+            entry["ziele"] = {z: next(iter(s)) if len(s) == 1 else "offen" for z, s in status.items()}
+            entry["seeds"] = sorted(set(entry["sieg"]["seeds"]) | set(entry["niederlage"]["seeds"]))
+            result.append(entry)
+    except _ZuViele:
+        return None
+    return {"woche": games[0]["weeks"][0], "spiele": [{"id": g["id"], "home": g["home"], "away": g["away"]}
+                                                      for g in games], "teams": result}
 
 
 # ---------------------------------------------------------------- ESPN-Vergleich
@@ -499,31 +810,37 @@ def final_places(teams: list[dict], settings: dict, decided: dict, espn_pairs: d
     Schlusstabelle (W + 0,5·T, dann PF, Gleichstand nach team_id wie in simulate), Bracket nach play_bracket mit den
     entschiedenen Spielen.
 
-    abweichung = Wochen, in denen ESPN anders paart als die Annahme oder ein Unentschieden meldet (bracket_warnings),
-    dazu 17, wenn der Endplatz laut ESPN (espn_ranks) von dem nach der Annahme abweicht. fest = team_ids in Endplatz-
+    abweichung = Wochen mit gewertetem Spiel, in denen ESPN anders paart als die Ligaregel (samt Annahme zur
+    Trostrunde), oder Wochen, in denen ESPN ein Unentschieden meldet (bracket_warnings), dazu die letzte Playoff-Woche,
+    wenn der Endplatz laut ESPN (espn_ranks) von dem nach der Ligaregel abweicht. Eine Runde ohne gewertetes Spiel zählt
+    nicht: Ihre Paarungen stammen aus dem einmaligen Abruf der Stand-Woche und können ESPNs Vorgabe vor der Korrektur
+    des Commissioners sein; kein echtes Spiel zählt dann in einer falschen Rolle, es bleibt bei der Warnung
+    (Gegenprüfung 08.12.2026). fest = team_ids in Endplatz-
     Reihenfolge 1–10, sobald alle Spiele entschieden sind und es keine Abweichung gibt (Befund Gegenprüfung 01.10.2026:
     eine Reihenfolge, die das Rechenwerk selbst als ungeprüft meldet, ist keine Tatsache), sonst None; draft = Draft-
     Reihenfolge des Folgejahrs (Pick 1 = Endplatz 10, linear, ohne Lotterie, ohne getauschte Picks) oder None;
     espn_bestaetigt = True/False nach dem Abgleich mit espn_rank, None ohne ESPN-Endplatz; warnungen für den Lauf."""
     weeks = playoff_weeks(settings)
     playoff_teams = settings["scheduleSettings"]["playoffTeamCount"]
-    if len(teams) != BRACKET_TEAMS or playoff_teams != BRACKET_FIELD or len(weeks) != BRACKET_ROUNDS:
-        return {"fest": None, "draft": None, "abweichung": [], "espn_bestaetigt": None, "warnungen": []}
     ids = sorted(t["team_id"] for t in teams)
     by_id = {t["team_id"]: t for t in teams}
-    order = sorted(range(len(ids)), key=lambda i: (2 * by_id[ids[i]]["w"] + by_id[ids[i]]["t"], by_id[ids[i]]["pf"]),
-                   reverse=True)
-    liga, _ = liga_order(order, [by_id[t]["division"] for t in ids], playoff_teams)
-    known, places, ties = trace_bracket([ids[i] for i in liga], decided, weeks)
-    warnungen = bracket_warnings(known, espn_pairs, ties)
-    abweichung = {w for w, rule in known.items() if w in espn_pairs and espn_pairs[w] != rule} | {w for w, _, _ in ties}
+    division = {t: by_id[t]["division"] for t in ids}
+    if not bracket_passt(list(division.values()), playoff_teams, len(weeks)):
+        return {"fest": None, "draft": None, "abweichung": [], "espn_bestaetigt": None, "warnungen": []}
+    order = sorted(ids, key=lambda t: (2 * by_id[t]["w"] + by_id[t]["t"], by_id[t]["pf"]), reverse=True)
+    liga, _ = liga_order(order, division, playoff_teams)
+    known, places, ties = trace_bracket(liga, decided, weeks, division)
+    gespielt = {w for w, _ in decided}
+    warnungen = bracket_warnings(known, espn_pairs, ties, gespielt)
+    abweichung = ({w for w, rule in known.items() if w in gespielt and w in espn_pairs and espn_pairs[w] != rule}
+                  | {w for w, _, _ in ties})
     bestaetigt = None
     if places and espn_rank:
         bestaetigt = all(espn_rank.get(t) == place for place, t in enumerate(places, start=1))
         if not bestaetigt:
             abweichung.add(weeks[-1])
-            warnungen.append("Endplatz laut ESPN (rankFinal/rankCalculatedFinal) weicht von der Annahme ab – keine feste "
-                             "Draft-Reihenfolge, Annahme prüfen, Stephan fragen")
+            warnungen.append("Endplatz laut ESPN (rankFinal/rankCalculatedFinal) weicht von der Rechnung nach der "
+                             "Ligaregel ab – keine feste Draft-Reihenfolge, Regel und Annahme prüfen, Stephan fragen")
     ok = places is not None and not abweichung
     return {"fest": places if ok else None, "draft": places[::-1] if ok else None, "abweichung": sorted(abweichung),
             "espn_bestaetigt": bestaetigt, "warnungen": warnungen}
@@ -540,7 +857,8 @@ def compute_power_ranking(ssn: rawdata.Season, weeks: list[int], team_weeks: lis
     Pᵢ,w − P̄ᵢ je Team und offene Woche für die Simulation (fehlt → 0).
     stand: Season der Stand-Woche (Stufe 4: letzte finale Playoff-Woche, sonst ssn) – aus ihrem Spielplan kommen die
     gespielten Playoff-Spiele; Seed der Simulation = Saison·100 + Stand-Woche. Endplatz und Draft-Reihenfolge des
-    Folgejahrs: sim.liga (Verteilung) und endplatz (final_places, erst nach der Regular Season).
+    Folgejahrs: sim.liga (Verteilung) und endplatz (final_places, erst nach der Regular Season). szenarien: exakte
+    Szenarien der letzten Woche der Regular Season (sonst None).
     """
     through = weeks[-1]
     if ssn.through != through:
@@ -583,8 +901,8 @@ def compute_power_ranking(ssn: rawdata.Season, weeks: list[int], team_weeks: lis
     seed = ssn.season * 100 + stand.through
     decided, espn_pairs = playoff_games(stand.schedule(), settings)
     endplatz = final_places(teams, settings, decided, espn_pairs, espn_ranks(ssn.teams())) if not games else None
-    # Weicht ESPN von der Annahme ab, zählten echte Spiele in falschen Rollen: Endplatz-Verteilung aussetzen, bis die
-    # Annahme angepasst ist (Befund Gegenprüfung 01.10.2026)
+    # Weicht ESPN in einer gewerteten Runde von der Ligaregel (samt Annahme zur Trostrunde) ab, zählten echte Spiele in
+    # falschen Rollen: Endplatz-Verteilung aussetzen, bis Regel oder Annahme geklärt sind (Befund Gegenprüfung 01.10.2026)
     bracket = None if endplatz and endplatz["abweichung"] else {"weeks": playoff_weeks(settings), "entschieden": decided}
     dev = p_dev or {}
     spiele = [{"id": g["id"], "week": g["weeks"][0], "home": g["home"], "away": g["away"],
@@ -600,5 +918,6 @@ def compute_power_ranking(ssn: rawdata.Season, weeks: list[int], team_weeks: lis
                      "playoff_entschieden": len(decided)},
         "endplatz": endplatz,
         "spiele": spiele,
+        "szenarien": szenarien(teams, games, playoff_teams),
         "espn_sim": espn_simulation(ssn),
     }

@@ -516,7 +516,7 @@ def main(argv: list[str] | None = None) -> int:
     for warning in (season_data["keeper"] or {}).get("warnungen", []):
         print(f"Warnung: Keeper-Bilanz {warning}", file=sys.stderr)
     for warning in (season_data["power_ranking"].get("endplatz") or {}).get("warnungen", []):
-        ef.warn(warning)   # in der Action als Hinweis am Lauf sichtbar: Playoff-Annahme prüfen, Stephan fragen
+        ef.warn(warning)   # in der Action als Hinweis am Lauf sichtbar: Liga-Regel und Annahme zur Trostrunde prüfen
     path = ef.REPO_DIR / "data" / f"season_{args.season}.json"
     path.write_text(json.dumps(to_json(season_data), ensure_ascii=False, indent=1) + "\n",
                     encoding="utf-8", newline="\n")

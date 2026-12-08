@@ -266,7 +266,8 @@ def seeds(field: list[int], teams: dict[int, dict]) -> list[int]:
 
 def rule_pairs(seed: list[int], place: dict[int, int]) -> dict[str, set[frozenset]]:
     """Paarungen laut Seed-Regel: Runde 1 Seed 3–6 und 4–5; Halbfinale ohne Neusetzen, 1 gegen den Sieger aus 4–5 und
-    2 gegen den Sieger aus 3–6 (wie die Annahme zu ESPN 2026). Sieger der Runde 1 = Endplatz 1–4."""
+    2 gegen den Sieger aus 3–6 (bis 08.12.2026 auch die Annahme zu ESPN 2026; seitdem gilt für 2026 Regelwerk v3.7,
+    siehe powerranking.play_bracket). Sieger der Runde 1 = Endplatz 1–4."""
     s1, s2, s3, s4, s5, s6 = seed
     def winner(a, b):
         return a if place[a] <= 4 else b

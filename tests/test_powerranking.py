@@ -6,6 +6,7 @@ der Test auf die echte w03/mStandings.json wird bis dahin übersprungen.
 Aufruf: python -m pytest -q tests/test_powerranking.py
 """
 
+import itertools
 import json
 import math
 from decimal import Decimal
@@ -337,8 +338,9 @@ def test_simulation_liga_drei_je_division(result):
 def test_seeding_liga_top3_je_division():
     """Konstruiert: Division 1 (ungerade IDs) gewinnt alles, der Beste von Division 2 steht nach W erst auf Platz 6.
 
-    „liga“: Divisionssieger 1 und 10 auf Seed 1–2, dann je Division Platz 2 und 3 nach Stand (3, 5 aus Division 1,
-    2, 4 aus Division 2); 7 und 9 sind trotz 2-0 draußen. „espn“: die besten sechs nach W, dann PF."""
+    „liga“ (Regelwerk 2026 v3.7 §8): Divisionssieger 1 und 10 auf Seed 1–2, die Zweiten 3 und 2 auf Seed 3–4, die
+    Dritten 5 und 4 auf Seed 5–6 (je Platz nach Bilanz, dann PF); 7 und 9 sind trotz 2-0 draußen. „espn“: die besten
+    sechs nach W, dann PF."""
     division = {t: 1 if t % 2 else 2 for t in range(1, 11)}
     wins = {t: 2 if t % 2 else 0 for t in range(1, 11)}
     wins[10] = 1   # Divisionssieger 2 trotz schlechterer PF als Team 2
@@ -347,7 +349,7 @@ def test_seeding_liga_top3_je_division():
     res = pr.simulate(teams, [], mu, Decimal(35), runs=5, seed=1)   # keine offenen Spiele: Stand ist endgültig
     espn, liga = res["espn"], res["liga"]
     assert [next(t for t in espn if espn[t]["seeds"][pos] == 1) for pos in range(6)] == [1, 3, 5, 7, 9, 10]
-    assert [next(t for t in liga if liga[t]["seeds"][pos] == 1) for pos in range(6)] == [1, 10, 3, 5, 2, 4]
+    assert [next(t for t in liga if liga[t]["seeds"][pos] == 1) for pos in range(6)] == [1, 10, 3, 2, 5, 4]
     assert espn[10]["bye"] == 0 and liga[10]["bye"] == 1 and liga[3]["bye"] == 0 and espn[3]["bye"] == 1
     assert liga[7]["playoff"] == 0 and liga[9]["playoff"] == 0 and liga[2]["playoff"] == 1
     assert {t for t in liga if liga[t]["division"] == 1} == {1, 10}
@@ -523,6 +525,10 @@ def test_ausgabe_decimal_und_json(result):
 
 SEEDS = list(range(1, 11))   # erfundene team_ids = Seed, damit die Erwartung lesbar bleibt
 WEEKS = [15, 16, 17]
+# erfundene Divisionen zu SEEDS: A = Seeds 3 und 5 in derselben Division (Runde 1: 3–6, 4–5), B = Seeds 3 und 6 in
+# derselben Division (Runde 1: 3–5, 4–6) – Runde 1 über Kreuz, Zweiter gegen den Dritten der anderen Division
+DIV_A = {t: 1 if t % 2 else 2 for t in SEEDS}
+DIV_B = DIV_A | {5: 2, 6: 1}
 
 
 def higher(r, a, b):
@@ -533,29 +539,62 @@ def lower(r, a, b):
     return max(a, b)          # der niedrigere Seed gewinnt immer
 
 
+def rounds_of(seeds, division, game) -> dict:
+    """Paarungen je Runde 0–2 eines Bracket-Verlaufs."""
+    calls = []
+    pr.play_bracket(seeds, lambda r, a, b: calls.append((r, frozenset((a, b)))) or game(r, a, b), division)
+    assert [r for r, _ in calls] == sorted(r for r, _ in calls)          # Runde für Runde
+    return {r: {p for q, p in calls if q == r} for r in range(3)}
+
+
+def paare(*ps) -> set:
+    return {frozenset(p) for p in ps}
+
+
 def test_bracket_hoeherer_seed_gewinnt():
     """Ohne Überraschung: Plätze 1–6 nach Seed; die Leiter wechselt jede Runde (Sieger 9–10 rückt auf Platz 8,
     Verlierer 7–8 ab auf 9) und endet nach drei Runden mit 7, 9, 8, 10."""
-    assert pr.play_bracket(SEEDS, higher) == [1, 2, 3, 4, 5, 6, 7, 9, 8, 10]
+    assert pr.play_bracket(SEEDS, higher, DIV_A) == [1, 2, 3, 4, 5, 6, 7, 9, 8, 10]
+    assert pr.play_bracket(SEEDS, higher, DIV_B) == [1, 2, 3, 4, 5, 6, 7, 9, 8, 10]
 
 
 def test_bracket_niedrigerer_seed_gewinnt():
-    """Immer die Überraschung: W15 6 schlägt 3, 5 schlägt 4; W16 5 schlägt 1, 6 schlägt 2, Platz 5: 4 schlägt 3;
-    W17 Finale 6 schlägt 5, Platz 3: 2 schlägt 1. Leiter: [8, 10, 7, 9] → [10, 9, 8, 7] → [10, 8, 9, 7]."""
-    assert pr.play_bracket(SEEDS, lower) == [6, 5, 2, 1, 4, 3, 10, 8, 9, 7]
+    """Immer die Überraschung: W15 6 schlägt 3, 5 schlägt 4; W16 neu gesetzt 6 (schlechtester verbliebener Seed) schlägt
+    1, 5 schlägt 2, Platz 5: 4 schlägt 3; W17 Finale 6 schlägt 5, Platz 3: 2 schlägt 1. Leiter: [8, 10, 7, 9] →
+    [10, 9, 8, 7] → [10, 8, 9, 7]."""
+    assert pr.play_bracket(SEEDS, lower, DIV_A) == [6, 5, 2, 1, 4, 3, 10, 8, 9, 7]
+    assert rounds_of(SEEDS, DIV_A, lower)[1] == paare((1, 6), (2, 5), (3, 4), (8, 10), (7, 9))
 
 
 def test_bracket_runden_und_paarungen():
-    calls = []
-    pr.play_bracket(SEEDS, lambda r, a, b: calls.append((r, frozenset((a, b)))) or min(a, b))
-    assert [r for r, _ in calls] == sorted(r for r, _ in calls)          # Runde für Runde
-    by_round = {r: {p for q, p in calls if q == r} for r in range(3)}
-    assert by_round[0] == {frozenset(p) for p in ((3, 6), (4, 5), (7, 8), (9, 10))}   # Seeds 1–2 Freilos
-    assert by_round[1] == {frozenset(p) for p in ((1, 4), (2, 3), (5, 6), (7, 9), (8, 10))}
-    assert by_round[2] == {frozenset(p) for p in ((1, 2), (3, 4), (7, 8), (9, 10))}
+    by_round = rounds_of(SEEDS, DIV_A, higher)
+    assert by_round[0] == paare((3, 6), (4, 5), (7, 8), (9, 10))       # Seeds 1–2 Freilos
+    assert by_round[1] == paare((1, 4), (2, 3), (5, 6), (7, 9), (8, 10))
+    assert by_round[2] == paare((1, 2), (3, 4), (7, 8), (9, 10))
 
 
-def entschieden(seeds, game) -> dict:
+def test_bracket_runde1_ueber_kreuz():
+    """Divisionen B: Seed 3 (Zweiter D1) gegen Seed 5 (Dritter D2), Seed 4 (Zweiter D2) gegen Seed 6 (Dritter D1)."""
+    by_round = rounds_of(SEEDS, DIV_B, higher)
+    assert by_round[0] == paare((3, 5), (4, 6), (7, 8), (9, 10))
+    assert by_round[1] == paare((1, 4), (2, 3), (5, 6), (7, 9), (8, 10))
+    # die Überraschungen: 5 schlägt 3, 6 schlägt 4 – Seed 1 bekommt den schlechtesten verbliebenen Seed 6
+    upsets = rounds_of(SEEDS, DIV_B, lower)
+    assert upsets[1] == paare((1, 6), (2, 5), (3, 4), (8, 10), (7, 9))
+    assert pr.play_bracket(SEEDS, lower, DIV_B) == [6, 5, 2, 1, 4, 3, 10, 8, 9, 7]
+
+
+def test_bracket_runde2_neu_gesetzt():
+    """Gemischte Runde 1 (Divisionen A): 6 schlägt 3, 4 schlägt 5 – neu gesetzt spielt Seed 1 gegen 6 (ohne Neusetzen
+    wäre es der Sieger 4–5) und Seed 2 gegen 4; um Platz 5 spielen 3 und 5."""
+    def game(r, a, b):
+        return 6 if {a, b} == {3, 6} else min(a, b)
+    by_round = rounds_of(SEEDS, DIV_A, game)
+    assert by_round[1] == paare((1, 6), (2, 4), (3, 5), (7, 9), (8, 10))
+    assert pr.play_bracket(SEEDS, game, DIV_A)[:6] == [1, 2, 4, 6, 3, 5]
+
+
+def entschieden(seeds, game, division=DIV_A) -> dict:
     """Alle Spiele eines Bracket-Verlaufs als „entschieden laut ESPN“ (decided wie pr.playoff_games)."""
     out = {}
 
@@ -563,28 +602,32 @@ def entschieden(seeds, game) -> dict:
         w = game(r, a, b)
         out[(WEEKS[r], frozenset((a, b)))] = w
         return w
-    pr.play_bracket(seeds, rec)
+    pr.play_bracket(seeds, rec, division)
     return out
 
 
 def test_trace_bracket_offen_fest_und_unentschieden():
     alle = entschieden(SEEDS, lower)
     w15 = {k: v for k, v in alle.items() if k[0] == 15}
-    known, places, ties = pr.trace_bracket(SEEDS, w15, WEEKS)
+    known, places, ties = pr.trace_bracket(SEEDS, w15, WEEKS, DIV_A)
     # nach W15: Paarungen W15 und W16 stehen fest, W17 noch nicht; kein fester Endplatz
     assert set(known) == {15, 16} and places is None and ties == []
-    assert known[16] == {frozenset(p) for p in ((1, 5), (2, 6), (3, 4), (8, 10), (7, 9))}
-    known, places, ties = pr.trace_bracket(SEEDS, alle, WEEKS)
+    assert known[16] == paare((1, 6), (2, 5), (3, 4), (8, 10), (7, 9))
+    known, places, ties = pr.trace_bracket(SEEDS, alle, WEEKS, DIV_A)
     assert set(known) == {15, 16, 17} and places == [6, 5, 2, 1, 4, 3, 10, 8, 9, 7]
     # ESPN meldet ein Unentschieden im Finale: kein fester Endplatz, Warnung statt geratenem Platz (Beschluss 8)
-    _, places, ties = pr.trace_bracket(SEEDS, alle | {(17, frozenset((5, 6))): pr.TIE}, WEEKS)
+    _, places, ties = pr.trace_bracket(SEEDS, alle | {(17, frozenset((5, 6))): pr.TIE}, WEEKS, DIV_A)
     assert places is None and ties == [(17, 5, 6)]
     warn = pr.bracket_warnings({}, {}, ties)
     assert len(warn) == 1 and "Unentschieden" in warn[0] and "Stephan fragen" in warn[0]
+    # nur ein Spiel der Runde 1 entschieden: Runde 2 ist neu gesetzt und steht deshalb noch nicht fest
+    eins = {k: v for k, v in w15.items() if k[1] == frozenset((3, 6))}
+    known, _, _ = pr.trace_bracket(SEEDS, eins, WEEKS, DIV_A)
+    assert set(known) == {15}
 
 
 def test_bracket_warnung_bei_abweichender_paarung():
-    known, _, _ = pr.trace_bracket(SEEDS, {}, WEEKS)
+    known, _, _ = pr.trace_bracket(SEEDS, {}, WEEKS, DIV_A)
     assert set(known) == {15}                                          # ohne Ergebnis steht nur W15 fest
     espn = {15: {frozenset(p) for p in ((3, 6), (4, 5), (7, 8), (9, 10))}}
     assert pr.bracket_warnings(known, espn, []) == []
@@ -592,6 +635,10 @@ def test_bracket_warnung_bei_abweichender_paarung():
     warn = pr.bracket_warnings(known, espn, [])
     assert len(warn) == 1 and warn[0].startswith("Playoffs W15") and "3–4" in warn[0] and "3–6" in warn[0]
     assert pr.bracket_warnings(known, {16: set()}, []) == []           # Woche, die nicht feststeht: kein Vergleich
+    # Woche ohne gewertetes Spiel: Paarungen aus dem Abruf der Stand-Woche, nur Hinweis (Gegenprüfung 08.12.2026)
+    offen = pr.bracket_warnings(known, espn, [], set())
+    assert len(offen) == 1 and "noch kein Spiel gewertet" in offen[0] and "Stephan fragen" not in offen[0]
+    assert "Stephan fragen" in pr.bracket_warnings(known, espn, [], {15})[0]
 
 
 def test_playoff_games_aus_dem_spielplan():
@@ -610,15 +657,17 @@ def test_playoff_games_aus_dem_spielplan():
     assert pr.playoff_weeks(settings) == WEEKS
 
 
+LIGA_DIV = {t: 1 if t % 2 else 2 for t in range(1, 11)}
+
+
 def liga_teams():
-    """Wie test_seeding_liga_top3_je_division: Seeding „liga“ 1, 10, 3, 5, 2, 4, Trostrunde 7, 9, 6, 8."""
-    division = {t: 1 if t % 2 else 2 for t in range(1, 11)}
+    """Wie test_seeding_liga_top3_je_division: Seeding „liga“ 1, 10, 3, 2, 5, 4, Trostrunde 7, 9, 6, 8."""
     wins = {t: 2 if t % 2 else 0 for t in range(1, 11)}
     wins[10] = 1
-    return konstruiert(wins, division)
+    return konstruiert(wins, LIGA_DIV)
 
 
-LIGA_SEEDS = [1, 10, 3, 5, 2, 4, 7, 9, 6, 8]
+LIGA_SEEDS = [1, 10, 3, 2, 5, 4, 7, 9, 6, 8]
 SETTINGS_PO = {"scheduleSettings": {"matchupPeriodCount": 14, "playoffTeamCount": 6,
                                     "matchupPeriods": {str(p): [p] for p in range(1, 18)}}}
 
@@ -627,9 +676,11 @@ def test_endplatz_alle_spiele_entschieden():
     """Sind alle Playoff-Spiele entschieden, ist die Verteilung in jedem Lauf dieselbe: Endplatz wie im Bracket,
     Pick = 11 − Endplatz; final_places liefert dieselbe Reihenfolge und die Draft-Reihenfolge umgekehrt."""
     rank = {t: i for i, t in enumerate(LIGA_SEEDS)}
-    decided = entschieden(LIGA_SEEDS, lambda r, a, b: a if rank[a] > rank[b] else b)   # immer der niedrigere Seed
-    expected = pr.trace_bracket(LIGA_SEEDS, decided, WEEKS)[1]
+    decided = entschieden(LIGA_SEEDS, lambda r, a, b: a if rank[a] > rank[b] else b, LIGA_DIV)   # immer der niedrigere
+    expected = pr.trace_bracket(LIGA_SEEDS, decided, WEEKS, LIGA_DIV)[1]
     assert expected[0] == 4                                             # Seed 6 (Team 4) wird Meister
+    # Runde 1 über Kreuz: Zweiter D1 (3) gegen Dritter D2 (4), Zweiter D2 (2) gegen Dritter D1 (5)
+    assert {p for w, p in decided if w == 15} == paare((3, 4), (2, 5), (7, 9), (6, 8))
     mu = {t: Decimal(200) for t in range(1, 11)}
     liga = pr.simulate(liga_teams(), [], mu, Decimal(35), runs=50, seed=3,
                        bracket={"weeks": WEEKS, "entschieden": decided})["liga"]
@@ -656,28 +707,51 @@ def test_endplatz_alle_spiele_entschieden():
     assert (dev["fest"], dev["draft"], dev["abweichung"]) == (None, None, [17]) and len(dev["warnungen"]) == 1
 
 
+def test_endplatz_abweichung_erst_mit_gewertetem_spiel():
+    """Die Paarungen einer Runde ohne gewertetes Spiel stammen aus dem einmaligen Abruf der Stand-Woche und können ESPNs
+    Vorgabe vor der Korrektur des Commissioners sein: nur Warnung, keine Abweichung – die Endplatz-Verteilung bleibt
+    (Gegenprüfung 08.12.2026). Erst mit gewertetem Spiel zählt die Runde. ESPN-Vorgabe erfunden (Top 6 gesamt)."""
+    vorgabe = {15: paare((3, 5), (2, 4), (7, 9), (6, 8))}             # Ligaregel: 3–4, 2–5, 7–9, 6–8
+    offen = pr.final_places(liga_teams(), SETTINGS_PO, {}, vorgabe)
+    assert (offen["fest"], offen["abweichung"]) == (None, [])
+    assert len(offen["warnungen"]) == 1 and "noch kein Spiel gewertet" in offen["warnungen"][0]
+    gewertet = {(15, p): min(p) for p in vorgabe[15]}
+    dev = pr.final_places(liga_teams(), SETTINGS_PO, gewertet, vorgabe)
+    assert (dev["fest"], dev["abweichung"]) == (None, [15])
+    assert len(dev["warnungen"]) == 1 and "Stephan fragen" in dev["warnungen"][0]
+
+
 def test_endplatz_simuliert_staerker_gewinnt():
     """Nichts entschieden, sehr große Stärkeunterschiede und kleine Streuung: Es gewinnt das stärkere Team. Stärke
     absteigend nach Seed → Plätze wie „höherer Seed gewinnt“. Die Läufe der Regular Season bleiben dieselben."""
     mu = {t: Decimal(1000 - 50 * i) for i, t in enumerate(LIGA_SEEDS)}
     res = pr.simulate(liga_teams(), [], mu, Decimal("0.01"), runs=40, seed=5,
                       bracket={"weeks": WEEKS, "entschieden": {}})["liga"]
-    expected = pr.play_bracket(LIGA_SEEDS, lambda r, a, b: a if LIGA_SEEDS.index(a) < LIGA_SEEDS.index(b) else b)
+    expected = pr.play_bracket(LIGA_SEEDS, lambda r, a, b: a if LIGA_SEEDS.index(a) < LIGA_SEEDS.index(b) else b,
+                               LIGA_DIV)
     assert [next(t for t in res if res[t]["endplatz"][p] == 1) for p in range(10)] == expected
     plain = pr.simulate(liga_teams(), [], mu, Decimal("0.01"), runs=40, seed=5)["liga"]
     assert all(res[t]["seeds"] == plain[t]["seeds"] and "endplatz" not in plain[t] for t in plain)
 
 
 def test_endplatz_nur_bei_passendem_bracket():
-    """Nur 10 Teams mit 6 Playoff-Teams und drei Playoff-Wochen; sonst keine Endplatz-Verteilung und kein final_places."""
+    """Nur 10 Teams in zwei Divisionen mit je mindestens drei Teams, 6 Playoff-Teams und drei Playoff-Wochen; sonst
+    keine Endplatz-Verteilung und kein final_places."""
     mu = {t: Decimal(200) for t in range(1, 11)}
     bracket = {"weeks": WEEKS, "entschieden": {}}
     four = pr.simulate(liga_teams(), [], mu, Decimal(35), runs=5, seed=1, playoff_teams=4, bracket=bracket)["liga"]
     two = pr.simulate(liga_teams(), [], mu, Decimal(35), runs=5, seed=1, bracket={"weeks": [15, 16], "entschieden": {}})
     assert all("endplatz" not in v for v in four.values()) and all("endplatz" not in v for v in two["liga"].values())
+    leer = {"fest": None, "draft": None, "abweichung": [], "espn_bestaetigt": None, "warnungen": []}
     four_settings = {"scheduleSettings": dict(SETTINGS_PO["scheduleSettings"], playoffTeamCount=4)}
-    assert pr.final_places(liga_teams(), four_settings, {}, {}) == {"fest": None, "draft": None, "abweichung": [],
-                                                                   "espn_bestaetigt": None, "warnungen": []}
+    assert pr.final_places(liga_teams(), four_settings, {}, {}) == leer
+    for division in ({t: 1 for t in range(1, 11)}, {t: 1 + t % 3 for t in range(1, 11)},   # eine bzw. drei Divisionen
+                     {t: 1 if t <= 8 else 2 for t in range(1, 11)}):                        # Division mit zwei Teams
+        teams = [dict(t, division=division[t["team_id"]]) for t in liga_teams()]
+        sim = pr.simulate(teams, [], mu, Decimal(35), runs=5, seed=1, bracket=bracket)["liga"]
+        assert all("endplatz" not in v for v in sim.values())
+        assert pr.final_places(teams, SETTINGS_PO, {}, {}) == leer
+    assert pr.bracket_passt(list(LIGA_DIV.values()), 6, 3)
 
 
 def test_espn_endplatz_nur_wenn_vollstaendig():
@@ -686,3 +760,204 @@ def test_espn_endplatz_nur_wenn_vollstaendig():
     assert pr.espn_ranks([dict(t, rankFinal=t["id"]) for t in teams]) == {t: t for t in range(1, 11)}   # Handkorrektur
     assert pr.espn_ranks([dict(t, rankCalculatedFinal=0) for t in teams]) is None                       # vor Saisonende
     assert pr.espn_ranks([]) is None
+
+
+# ---------------------------------------------------------------- Szenarien der letzten Woche (konstruiert)
+
+def test_loesung_strikt_und_nicht_strikt():
+    """Kanten (u, v, w, strikt): x_v − x_u < w bzw. ≤ w. Ein Kreis mit Σ w = 0 geht nur ohne strikte Kante."""
+    assert pr._loesung(2, [(0, 1, Decimal(0), 1)]) is not None                              # x1 < x0
+    assert pr._loesung(2, [(0, 1, Decimal(0), 1), (1, 0, Decimal(0), 1)]) is None           # x1 < x0 < x1
+    assert pr._loesung(2, [(0, 1, Decimal(5), 1), (1, 0, Decimal(-5), 0)]) is None          # x1 − x0 < 5 und ≥ 5
+    assert pr._loesung(2, [(0, 1, Decimal(5), 0), (1, 0, Decimal(-5), 0)]) is not None      # x1 − x0 = 5
+    assert pr._loesung(1, [(0, 0, Decimal("-0.01"), 1)]) is None                            # Schleife < 0
+    # Kreis mit Σ w = 2 − 1 + 0 = 1 > 0: lösbar; die Lösung (d, e) mit kleinem ε erfüllt jede Kante
+    edges = [(0, 1, Decimal(2), 1), (1, 2, Decimal(-1), 1), (2, 0, Decimal(0), 1)]
+    dist = pr._loesung(3, edges)
+    eps = Decimal("0.001")
+    x = [d + e * eps for d, e in dist]
+    assert all(x[v] - x[u] < w if strict else x[v] - x[u] <= w for u, v, w, strict in edges)
+    assert pr._loesung(3, edges[:2] + [(2, 0, Decimal(-1), 1)]) is None                      # Σ w = 0, strikt
+
+
+def test_dnf_kuerzeste_bedingungen():
+    """Bedingungen über Spiele als Bit-Tupel (1 = Heimsieg, None = egal); allowed erlaubt egal-Belegungen."""
+    alle = {(0,), (1,)}
+    assert pr._dnf(alle, alle, 1) == [(None,)]                                              # in jedem Fall
+    assert pr._dnf(set(), alle, 1) == []
+    assert pr._dnf({(1, 0), (1, 1)}, {(1, 0), (1, 1)}, 2) == [(1, None)]
+    assert pr._dnf({(1, 1)}, {(1, 1)}, 2) == [(1, 1)]
+    assert pr._dnf({(1, 1)}, {(1, 1), (0, 1)}, 2) == [(None, 1)]                          # egal-Belegung hilft
+    assert pr._dnf({(0, 0), (1, 1)}, {(0, 0), (1, 1)}, 2) == [(0, 0), (1, 1)]
+    drei = {a for a in itertools.product((0, 1), repeat=3) if sum(a) >= 2}                 # zwei von drei
+    assert pr._dnf(drei, drei, 3) == [(1, 1, None), (1, None, 1), (None, 1, 1)]   # frühere Spiele zuerst
+
+
+def tabelle(rows) -> list[dict]:
+    """Erfundener Tabellenstand (Testdaten): (team_id, division, W, L, PF)."""
+    return [{"team_id": t, "division": d, "games": w + l, "w": w, "l": l, "t": 0, "pf": Decimal(pf)}
+            for t, d, w, l, pf in rows]
+
+
+def spielplan(paarungen, period=14) -> list[dict]:
+    return [{"id": 100 * period + j, "period": period, "weeks": [period], "home": h, "away": a}
+            for j, (h, a) in enumerate(paarungen)]
+
+
+def test_szenarien_vier_teams_punkte_und_spiel_gekoppelt():
+    """Erfunden, 2 Divisionen à 2, ein Playoff-Platz je Division (playoff_teams 2). Division 1: A=1 (1-0, 130 PF),
+    B=2 (0-1, 100 PF) – gewinnt A, ist A durch; gewinnt B, entscheiden die Punkte (B braucht 30 mehr als A). Division 2:
+    C=3 (1-0, 100), D=4 (0-1, 100) – gewinnt D bei gleichen PF, liegt D sicher vorn (der Sieger hat mehr Punkte); und
+    läge der Verlierer schon vorher hinten, wäre er sicher draußen (Spiel und Punkte zusammen geprüft)."""
+    teams = tabelle([(1, 1, 1, 0, 130), (2, 1, 0, 1, 100), (3, 2, 1, 0, 100), (4, 2, 0, 1, 100)])
+    sz = pr.szenarien(teams, spielplan([(1, 2), (3, 4)]), 2)
+    t = {e["team_id"]: e for e in sz["teams"]}
+    assert sz["woche"] == 14 and [g["home"] for g in sz["spiele"]] == [1, 3]
+    assert t[1]["sieg"]["division"]["status"] == "ja"
+    assert t[1]["niederlage"]["division"] == {"status": "offen", "wege": [], "punkte": [[]],
+                                              "gegen": [{"team_id": 2, "abstand": Decimal(30)}]}
+    assert t[2]["sieg"]["division"] == {"status": "offen", "wege": [], "punkte": [[]],
+                                        "gegen": [{"team_id": 1, "abstand": Decimal(-30)}]}
+    assert t[2]["niederlage"]["division"]["status"] == "nein"
+    assert t[3]["sieg"]["division"]["status"] == t[4]["sieg"]["division"]["status"] == "ja"
+    assert t[3]["niederlage"]["division"]["status"] == t[4]["niederlage"]["division"]["status"] == "nein"
+    assert t[1]["ziele"] == {"playoff": "offen", "division": "offen", "seed1": "offen"}
+    assert t[1]["seeds"] == [0, 1, 2] and t[1]["sieg"]["seeds"] == [1, 2] and t[1]["niederlage"]["seeds"] == [0, 1, 2]
+    # B vorher hinten und verliert auch noch das direkte Duell: sicher draußen, nicht „offen“
+    hinten = tabelle([(1, 1, 0, 1, 130), (2, 1, 1, 0, 100), (3, 2, 1, 0, 100), (4, 2, 0, 1, 100)])
+    t = {e["team_id"]: e for e in pr.szenarien(hinten, spielplan([(1, 2), (3, 4)]), 2)["teams"]}
+    assert t[2]["niederlage"]["division"]["status"] == "nein" and t[1]["sieg"]["division"]["status"] == "ja"
+
+
+# erfundene Liga für die letzte Woche (Testdaten, keine echten Stände): 10 Teams, D1 ungerade, D2 gerade IDs
+LETZTE_WOCHE = tabelle([(1, 1, 11, 2, 3000), (3, 1, 7, 6, 2560), (5, 1, 6, 7, 2550), (7, 1, 6, 7, 2570),
+                        (9, 1, 5, 8, 2520), (2, 2, 8, 5, 2770), (4, 2, 6, 7, 2640), (6, 2, 6, 7, 2760),
+                        (8, 2, 6, 7, 2600), (10, 2, 5, 8, 2530)])
+LETZTE_SPIELE = spielplan([(1, 8), (2, 3), (4, 9), (6, 5), (10, 7)])
+
+
+def test_szenarien_letzte_woche_konstruiert():
+    """Erfunden: Team 1 (11-2) ist Seed 1, Team 2 (8-5) Divisionssieger D2. Team 3 (7-6, D1) mit Sieg Seed 3; mit
+    Niederlage sicher drin, wenn Team 5 oder Team 7 verliert, sonst entscheiden die Punkte gegen beide (drei Teams 7-7
+    um zwei Plätze). Team 6 (6-7, D2) mit Sieg sicher, wenn Team 4 oder Team 8 verliert, sonst die Punkte gegen beide.
+    Team 9 (5-8) nur mit Sieg und Niederlagen der Teams 5 und 7, dann über die Punkte."""
+    sz = pr.szenarien(LETZTE_WOCHE, LETZTE_SPIELE, 6)
+    t = {e["team_id"]: e for e in sz["teams"]}
+    assert t[1]["ziele"] == {"playoff": "ja", "division": "ja", "seed1": "ja"} and t[1]["seeds"] == [1]
+    assert t[2]["ziele"] == {"playoff": "ja", "division": "ja", "seed1": "nein"} and t[2]["seeds"] == [2]
+    assert t[3]["sieg"]["playoff"] == {"status": "ja"} and t[3]["sieg"]["seeds"] == [3]
+    lost3 = t[3]["niederlage"]["playoff"]
+    assert sorted(lost3["wege"]) == [[[6, 5]], [[10, 7]]] and lost3["punkte"] == [[]]
+    assert lost3["gegen"] == [{"team_id": 7, "abstand": Decimal(-10)}, {"team_id": 5, "abstand": Decimal(10)}]
+    win6 = t[6]["sieg"]["playoff"]
+    assert win6["status"] == "offen" and sorted(win6["wege"]) == [[[1, 8]], [[9, 4]]] and win6["punkte"] == [[]]
+    assert win6["gegen"] == [{"team_id": 4, "abstand": Decimal(120)}, {"team_id": 8, "abstand": Decimal(160)}]
+    assert t[9]["niederlage"]["playoff"] == {"status": "nein"}
+    win9 = t[9]["sieg"]["playoff"]
+    assert win9["status"] == "offen" and win9["wege"] == [] and win9["punkte"] == [[[6, 5], [10, 7]]]
+
+
+def test_szenarien_gegen_nur_entscheidende_teams():
+    """„gegen“ nennt nur Teams, an deren PF-Vergleich das Ziel hängt (Befund Gegenprüfung 08.12.2026). Erfunden, Division 1
+    ungerade, Division 2 gerade IDs. A: Team 1 (7-6) verliert, Team 5 schlägt Team 3 – 1, 3 und 5 stehen 7-7 um den
+    dritten Platz; Team 3 (weniger PF als Team 5, verliert das Duell) zieht nur zusammen mit Team 5 vorbei und zählt nicht.
+    B: Team 3 (7-6) verliert, Team 9 schlägt Team 7 – 3, 7 und 9 stehen 7-7 um zwei Plätze; Team 9 liegt dann sicher vor
+    Team 7, Team 3 bleibt auch hinter Team 9 drin, es zählt nur der Abstand zu Team 7."""
+    a = tabelle([(1, 1, 7, 6, 2300), (3, 1, 7, 6, 1800), (5, 1, 6, 7, 1850), (7, 1, 11, 2, 2400), (9, 1, 8, 5, 2200),
+                 (2, 2, 9, 4, 2250), (4, 2, 7, 6, 2000), (6, 2, 6, 7, 1900), (8, 2, 5, 8, 1800), (10, 2, 4, 9, 1700)])
+    t = {e["team_id"]: e for e in pr.szenarien(a, spielplan([(1, 2), (5, 3), (7, 4), (9, 6), (8, 10)]), 6)["teams"]}
+    assert t[1]["niederlage"]["playoff"] == {"status": "offen", "wege": [], "punkte": [[[5, 3]]],
+                                             "gegen": [{"team_id": 5, "abstand": Decimal(450)}]}
+    # mit Sieg und Sieg von Team 9: 1 gegen 3 um Platz drei; verliert Team 9, stehen 1, 3 und 9 um zwei Plätze – beide zählen
+    assert t[1]["sieg"]["playoff"]["gegen"] == [{"team_id": 9, "abstand": Decimal(100)},
+                                                {"team_id": 3, "abstand": Decimal(500)}]
+    b = tabelle([(1, 1, 11, 2, 3000), (3, 1, 7, 6, 2550), (5, 1, 4, 9, 2300), (7, 1, 7, 6, 2500), (9, 1, 6, 7, 2600),
+                 (2, 2, 9, 4, 2800), (4, 2, 7, 6, 2600), (6, 2, 6, 7, 2500), (8, 2, 5, 8, 2400), (10, 2, 3, 10, 2200)])
+    t = {e["team_id"]: e for e in pr.szenarien(b, spielplan([(1, 2), (3, 4), (5, 6), (9, 7), (8, 10)]), 6)["teams"]}
+    assert t[3]["niederlage"]["playoff"] == {"status": "offen", "wege": [[[7, 9]]], "punkte": [[]],
+                                             "gegen": [{"team_id": 7, "abstand": Decimal(50)}]}
+
+
+def test_szenarien_gegen_zufallspunkte():
+    """Jeder Ausgang mit gezogenen Wochenpunkten (normal, breit, extrem) passt zu den Szenarien: Seed unter den
+    möglichen, ja/nein stimmen, eine erfüllte Bedingung aus wege heißt drin, keine aus wege und punkte heißt draußen;
+    und jeder aufgezählte Seed kommt in der Probe vor (Vollständigkeit)."""
+    import random
+    sz = pr.szenarien(LETZTE_WOCHE, LETZTE_SPIELE, 6)
+    by_team = {e["team_id"]: e for e in sz["teams"]}
+    base = {t["team_id"]: t for t in LETZTE_WOCHE}
+    division = {t: base[t]["division"] for t in base}
+    rng = random.Random(11)
+    seen = {(t, res): set() for t in base for res in ("sieg", "niederlage")}
+    for n in range(6000):
+        draw = (lambda: rng.gauss(150, 35), lambda: rng.uniform(0, 600),
+                lambda: rng.choice([rng.uniform(0, 20), rng.uniform(380, 400)]))[n % 3]
+        s = {t: Decimal(str(round(draw(), 2))) for t in base}
+        winners = set()
+        for g in LETZTE_SPIELE:
+            if s[g["home"]] == s[g["away"]]:
+                s[g["home"]] += Decimal("0.01")
+            winners.add(g["home"] if s[g["home"]] > s[g["away"]] else g["away"])
+        hw = {t: 2 * base[t]["w"] + 2 * (t in winners) for t in base}
+        order = sorted(sorted(base), key=lambda t: (hw[t], base[t]["pf"] + s[t]), reverse=True)
+        seeds = pr.liga_order(order, division, 6)[0][:6]
+        for t, e in by_team.items():
+            res = "sieg" if t in winners else "niederlage"
+            seed = seeds.index(t) + 1 if t in seeds else 0
+            seen[(t, res)].add(seed)
+            assert seed in e[res]["seeds"], (t, res, seed)
+            got = {"playoff": t in seeds, "division": t in seeds[:2], "seed1": seeds[0] == t}
+            for ziel in pr.SZENARIO_ZIELE:
+                item = e[res][ziel]
+                assert item["status"] != "ja" or got[ziel], (t, res, ziel)
+                assert item["status"] != "nein" or not got[ziel], (t, res, ziel)
+                if item["status"] == "offen":
+                    weg = any(all(w in winners for w, _ in conj) for conj in item["wege"])
+                    pkt = any(all(w in winners for w, _ in conj) for conj in item["punkte"])
+                    assert not weg or got[ziel], (t, res, ziel, "wege")
+                    assert weg or pkt or not got[ziel], (t, res, ziel, "sonst draußen")
+    assert all(seen[key] == set(by_team[key[0]][key[1]]["seeds"]) for key in seen)
+
+
+def test_szenarien_nur_in_der_letzten_woche():
+    zwei = spielplan([(1, 8), (2, 3), (4, 9), (6, 5), (10, 7)], 13) + LETZTE_SPIELE
+    assert pr.szenarien(LETZTE_WOCHE, zwei, 6) is None                              # zwei Wochen offen
+    assert pr.szenarien(LETZTE_WOCHE, [], 6) is None                                # Regular Season zu Ende
+    assert pr.szenarien(LETZTE_WOCHE, LETZTE_SPIELE[:4], 6) is None                 # zwei Teams ohne Spiel
+    assert pr.szenarien(LETZTE_WOCHE, LETZTE_SPIELE, 5) is None                     # 5 nicht durch 2 teilbar
+    eine = [dict(t, division=1 if t["team_id"] <= 8 else 2) for t in LETZTE_WOCHE]
+    assert pr.szenarien(eine, LETZTE_SPIELE, 6) is None                             # Division mit zwei Teams
+
+
+def test_naechstes_spiel_passt_zu_den_szenarien():
+    """Simulation und exakte Szenarien in der letzten Woche: Ist ein Ziel mit dem eigenen Ergebnis sicher, hat es unter
+    den Läufen mit diesem Ergebnis den Anteil 1, ist es unmöglich, den Anteil 0. Dazu die Zerlegung der Gesamtchance."""
+    mu = {t["team_id"]: Decimal(150) for t in LETZTE_WOCHE}
+    liga = pr.simulate(LETZTE_WOCHE, LETZTE_SPIELE, mu, Decimal(35), runs=3000, seed=5)["liga"]
+    sz = {e["team_id"]: e for e in pr.szenarien(LETZTE_WOCHE, LETZTE_SPIELE, 6)["teams"]}
+    for t, v in liga.items():
+        nx = v["naechstes"]
+        assert nx["woche"] == 14 and nx["gegner"] == sz[t]["gegner"] and 0 < nx["p_sieg"] < 1
+        for res in ("sieg", "niederlage"):
+            for ziel in pr.SZENARIO_ZIELE:
+                status = sz[t][res][ziel]["status"]
+                if status == "ja":
+                    assert nx[res][ziel] == 1, (t, res, ziel)
+                elif status == "nein":
+                    assert nx[res][ziel] == 0, (t, res, ziel)
+        whole = nx["p_sieg"] * nx["sieg"]["playoff"] + (1 - nx["p_sieg"]) * nx["niederlage"]["playoff"]
+        assert abs(whole - v["playoff"]) <= EPS
+    assert all("naechstes" not in v for v in pr.simulate(LETZTE_WOCHE, [], mu, Decimal(35), runs=5)["liga"].values())
+
+
+def test_naechstes_echt_nach_w2(result, ssn):
+    """Echte Daten nach W2: zwölf Wochen offen, also keine Szenarien; das nächste Spiel je Team ist das der W3."""
+    assert result["szenarien"] is None
+    w3 = {t: g for g in pr.open_games(ssn.schedule(), ssn.settings(), 2) if g["period"] == 3
+          for t in (g["home"], g["away"])}
+    for t, v in result["sim"]["liga"].items():
+        nx, g = v["naechstes"], w3[t]
+        assert (nx["woche"], nx["gegner"]) == (3, g["away"] if g["home"] == t else g["home"])
+        assert all(0 <= x <= 1 for res in ("sieg", "niederlage") for x in nx[res].values())
+        assert nx["sieg"]["playoff"] >= nx["niederlage"]["playoff"]            # ein Sieg schadet nie
+    assert all("naechstes" not in v for v in result["sim"]["espn"].values())

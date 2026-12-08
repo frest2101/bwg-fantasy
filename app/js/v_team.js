@@ -44,15 +44,20 @@ export async function render(box, ctx, r) {
 
   // ---------------------------------------------------------------- Liga
   const fr = h('div');
+  // Chance mit Sieg / mit Niederlage im nächsten Spiel (Simulation) und, in der letzten Woche der Regular Season, die Szenarien
+  const nx = sim?.naechstes, sz = S.szen ? await ctx.mod('szenarien') : null;
+  const szBlk = sz?.eintrag(id) ? h('div', {class: 'blk'}, h('h3', null, `Szenarien W${S.szen.woche}`), sz.block(t, false), sz.lesart()) : null;
   U.ap(box, sec('liga',
     h('div', {class: 'tiles'},
       U.tile('Tabellenplatz', `${t.rang}.`, `${U.rec(t)} · ${t.rang_division}. in ${div}`, 'rang'),
       U.tile('Playoff %', U.po(U.sp(sim?.playoff)), sim ? `Division ${U.po(U.sp(sim.division))} · Bye ${U.po(U.sp(sim.bye))}` : 'Simulation folgt', 'playoff'),
+      nx ? U.tile(`Playoff mit Sieg W${nx.woche}`, U.po(U.sp(nx.sieg?.playoff)), `mit Niederlage ${U.po(U.sp(nx.niederlage?.playoff))}`, 'naechstes') : null,
       spielKachel(t),
       U.tile('Streak', t.streak ?? '–', `PF ${U.num(t.pf)} · PA ${U.num(t.pa)}`, 'streak')),
-    weekList(t), h2h(t),
+    szBlk, weekList(t), h2h(t),
     h('details', {class: 'dt'}, h('summary', null, 'Franchise-Historie 2015–2025'), fr),
-    wege([['#liga/duelle?team=' + id, 'Duelle'], ['#liga', 'Tabelle'], ['#liga/ergebnisse', 'Ergebnisse'], ['#liga/rekorde/alltime', 'Rekorde › All-Time']])));
+    wege([['#liga/duelle?team=' + id, 'Duelle'], ['#liga', 'Tabelle'], ['#liga/playoffs', 'Playoff-Chancen'], ['#liga/ergebnisse', 'Ergebnisse'],
+      ['#liga/rekorde/alltime', 'Rekorde › All-Time']])));
 
   // ---------------------------------------------------------------- Stärke
   const W0 = S.meta.weeks, wk = t.wochen, avg = W0.map(w => S.weeks.find(x => x.week === w)?.ligaschnitt ?? null);

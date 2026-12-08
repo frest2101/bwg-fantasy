@@ -16,6 +16,7 @@ import app_export
 import check_public
 import compute
 import espn_fetch as ef
+import powerranking
 import rawdata
 import skill_bauen
 from lineup import QB, RB, WR
@@ -353,6 +354,42 @@ def test_teams_vertrag(data):
         assert t["wochen"]["matchup_kum"][-1] == t["matchup_glueck"]  # dieselbe Decimal-Summe, gleich gerundet
         assert t["median_w"] + t["median_l"] == t["games"] and "luck" not in t
     assert 0 < meta["effizienz_liga"] <= 100
+    # Szenarien erst, wenn nur noch die letzte Woche der Regular Season offen ist; das nächste Spiel immer
+    assert teams["szenarien"] is None
+    nx = {t["team_id"]: t["sim"]["liga"]["naechstes"] for t in teams["teams"]}
+    for tid, n in nx.items():
+        assert set(n) == {"woche", "gegner", "p_sieg", "sieg", "niederlage"} and n["woche"] == 3
+        assert nx[n["gegner"]]["gegner"] == tid and abs(n["p_sieg"] + nx[n["gegner"]]["p_sieg"] - 1) < 2e-4
+        for res in ("sieg", "niederlage"):
+            assert set(n[res]) == {"playoff", "division", "seed1"}
+            assert all(0 <= v <= 1 and round(v, 4) == v for v in n[res].values())
+            assert n[res]["seed1"] <= n[res]["division"] <= n[res]["playoff"]
+
+
+def test_szenarien_export_echte_daten(result):
+    """Verdrahtung wie nach dem Abruf der vorletzten Woche: compute_teams-Zeilen und open_games der letzten Periode
+    (W14, als wäre nur sie offen) ergeben Szenarien, die teams.json › szenarien gerundet und vollständig trägt."""
+    ssn = rawdata.Season(2026, 2)
+    games = powerranking.open_games(ssn.schedule(), ssn.settings(), 2)
+    letzte = [g for g in games if g["period"] == games[-1]["period"]]
+    sz = powerranking.szenarien(result["teams"], letzte, ssn.settings()["scheduleSettings"]["playoffTeamCount"])
+    assert sz is not None and sz["woche"] == 14
+    fake = dict(result, power_ranking=dict(result["power_ranking"], szenarien=sz))
+    out = json.loads(app_export.dumps(app_export.round_file("teams.json", app_export.build_teams(fake))))["szenarien"]
+    pf = {t["team_id"]: t["pf"] for t in result["teams"]}
+    paare = {tuple(sorted((g["home"], g["away"]))) for g in letzte}
+    assert {tuple(sorted((s["home"], s["away"]))) for s in out["spiele"]} == paare
+    assert sorted(e["team_id"] for e in out["teams"]) == sorted(pf)
+    for e in out["teams"]:
+        assert tuple(sorted((e["team_id"], e["gegner"]))) in paare
+        for res in ("sieg", "niederlage"):
+            for ziel in powerranking.SZENARIO_ZIELE:
+                it = e[res][ziel]
+                assert it["status"] in ("ja", "nein", "offen") and (it["status"] == "offen") == ("wege" in it)
+                for bed in it.get("wege", []) + it.get("punkte", []):
+                    assert all(tuple(sorted(lit)) in paare and e["team_id"] not in lit for lit in bed)
+                for x in it.get("gegen", []):
+                    assert x["abstand"] == float(round_to(pf[e["team_id"]] - pf[x["team_id"]], 2))
 
 
 def test_browserformel_gleich_python(data):

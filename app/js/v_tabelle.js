@@ -18,7 +18,8 @@ export async function render(box, ctx, r) {
     : h('p', {class: 'note'}, `W${S.tw} gewertet · Regular Season W1–14`, U.ib('nach-wn', '')));
   if (WEEKLY.includes(sub)) U.centerChip(U.ap(box, U.weekChips(r.base, week)).lastChild);
   const svg = ['allplay', 'punkte', 'coaching', 'playoffs'].includes(sub) ? await ctx.mod('svg') : null;
-  ({'': gesamt, division, allplay, punkte, coaching, playoffs: ausblick})[sub](box, r, svg, wi, week);
+  const sz = sub === 'playoffs' ? await ctx.mod('szenarien') : null;
+  ({'': gesamt, division, allplay, punkte, coaching, playoffs: ausblick})[sub](box, r, svg, wi, week, sz);
 }
 
 // Spalte nur für „Ausführlich“ (App-Konzept Abschnitt 8, Paket P5; ui.js table)
@@ -188,7 +189,26 @@ function coaching(box, r, svg, wi, week) {
     {heads: ['Team', 'Eff. %', 'Verschenkt', 'Beste Aufstellung'], rows: rows.map(t => [t.name, U.pct(t.efficiency), U.num(t.verschenkt), U.num(t.optimal)])}));
 }
 
-function ausblick(box, r, svg) {
+// Nächstes Spiel (sim.liga.naechstes): Playoff-, Divisions- und Seed-1-Anteil der Läufe mit Sieg bzw. Niederlage, nur Seeding „Liga“
+const nx = t => t.sim?.liga?.naechstes;
+const bed = (k, l, res, ziel, x) => ({k, l, num: 1, x, v: t => U.sp(nx(t)?.[res]?.[ziel]), f: t => U.pbar(U.sp(nx(t)?.[res]?.[ziel]))});
+function naechsteWoche() {
+  const n = S.teams.map(nx).find(Boolean);
+  if (!n) return null;
+  return h('section', {class: 'blk', 'aria-labelledby': 'nx-h'}, h('h2', {id: 'nx-h'}, `W${n.woche}: Was Sieg oder Niederlage bringt`),
+    U.table({cap: `Playoff-Chance mit Sieg und mit Niederlage in W${n.woche}`, cls: 'rk', rc: U.meRc, rows: S.teams, sort: ['po', -1], cols: [
+      c.rang('Pl.'), c.team(),
+      {k: 'gg', l: 'Gegner', v: t => U.kz(nx(t)?.gegner), d: 1, f: t => nx(t) ? h('a', {href: '#team/' + nx(t).gegner, class: 'tl2',
+        'aria-label': U.team(nx(t).gegner)?.name}, U.kz(nx(t).gegner)) : '–'},
+      c.po('liga'), bed('ps', 'mit Sieg', 'sieg', 'playoff'), bed('pn', 'mit Niederlage', 'niederlage', 'playoff'),
+      X({k: 'dv', l: 'Division %', num: 1, v: t => U.sp(t.sim?.liga?.division), f: t => U.pbar(U.sp(t.sim?.liga?.division))}),
+      bed('ds', 'Division mit Sieg', 'sieg', 'division', 1), bed('dn', 'Division mit Niederlage', 'niederlage', 'division', 1),
+      bed('ss', 'Seed 1 mit Sieg', 'sieg', 'seed1', 1), bed('sn', 'Seed 1 mit Niederlage', 'niederlage', 'seed1', 1)],
+    note: () => `Aus denselben Läufen wie die Tabelle oben: ${U.spaltenVoll() ? 'Playoff-, Divisions- und Seed-1-Anteil' : 'Playoff-Anteil'} unter den Läufen, in denen das Team sein nächstes Spiel gewinnt bzw. verliert; Unentschieden zählen nicht.`}),
+    U.legend(['naechstes', 'playoff', 'div-pct', 'simulation']));
+}
+
+function ausblick(box, r, svg, wi, week, sz) {
   let seeding = r.q.get('seeding') === 'espn' ? 'espn' : 'liga';
   const has = S.teams.some(t => t.sim);
   const espn = S.teams.some(t => U.ok(t.espn_sim?.playoff));
@@ -201,9 +221,14 @@ function ausblick(box, r, svg) {
     espn ? X({k: 'es', l: 'ESPN Playoff %', num: 1, v: t => U.sp(t.espn_sim?.playoff), f: t => U.po(U.sp(t.espn_sim?.playoff))}) : null].filter(Boolean);
   const wrap = h('div');
   const chart = h('div');
+  // Chancen mit Sieg / mit Niederlage und Szenarien gibt es nur für das Seeding „Liga“ (Regel 2026)
+  const mehr = h('div');
   const draw = () => {
     wrap.replaceChildren(U.table({cap: `Playoff-Chancen laut Simulation (${seeding === 'espn' ? 'ESPN: Top 6 gesamt' : 'Liga: Top 3 je Division'})`,
       cls: 'rk', rc: U.meRc, rows: S.teams, sort: ['po', -1], cols: cols()}));
+    mehr.replaceChildren(...(seeding === 'liga' ? [naechsteWoche(), sz?.abschnitt()]
+      : S.teams.some(nx) || S.szen ? [h('p', {class: 'note'}, 'Chancen mit Sieg und mit Niederlage', S.szen ? ' und die Szenarien' : '',
+        ' gibt es nur für das Seeding „Liga“.')] : []).filter(Boolean));
     if (!has) return;
     const rows = U.sortRows(S.teams, t => t.sim?.[seeding]?.playoff, -1);
     const names = ['Seed 1', 'Seed 2', 'Seed 3', 'Seed 4', 'Seed 5', 'Seed 6', 'raus'];
@@ -221,6 +246,6 @@ function ausblick(box, r, svg) {
       draw();
     }), U.ib('seeding', '')),
   has ? null : h('p', {class: 'warn'}, 'Die Playoff-Simulation liegt noch nicht vor.'),
-  wrap, U.legend(['rang', 'playoff', 'div-pct', 'bye', 'restsiege', 'simulation']), chart);
+  wrap, U.legend(['rang', 'playoff', 'div-pct', 'bye', 'restsiege', 'simulation']), chart, mehr);
   draw();
 }

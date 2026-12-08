@@ -32,6 +32,8 @@ METRIC_LABELS = {"pf": "PF/Spiel", "allplay": "All-Play-Quote", "win": "Win %", 
 PRECISION = {"z": 3, "e": 3, "f": 3, "f_vorwoche": 3, "delta": 3, "r25": 3, "r26": 3, "naechste3": 3, "rest": 3,
              "sos_po": 3, "playoff": 4, "division": 4, "bye": 4, "seeds": 4, "p_home": 4, "anteil": 1,
              "endplatz": 4, "pick1": 4, "pick_top3": 4,
+             # nächstes Spiel (sim.liga.naechstes): Anteile wie die Simulation; Szenarien: PF-Abstand als Punkte
+             "p_sieg": 4, "seed1": 4, "abstand": 2,
              # Wetter (wetter.json): eine Stelle wie Open-Meteo, Regenwahrscheinlichkeit ganzzahlig
              "temp": 1, "wind": 1, "boeen": 1, "niederschlag": 1, "schnee": 1, "regen_wahrsch": 0,
              # Alter je Spieler und Altersprofil je Team (keeper.json): eine Stelle wie in der Anzeige
@@ -117,6 +119,8 @@ def build_teams(result: dict) -> dict:
         liga = sim.get("liga", {}).get(tid) or {}
         if row["sim"] and "endplatz" in liga:
             row["sim"]["liga"].update({k: liga[k] for k in SIM_ENDPLATZ})
+        if row["sim"] and "naechstes" in liga:
+            row["sim"]["liga"]["naechstes"] = liga["naechstes"]
         row["espn_sim"] = ((result.get("power_ranking") or {}).get("espn_sim") or {}).get(tid)
         row["positionen"] = positions.get(tid)
         verlauf = {v["week"]: v for v in (pr.get(tid) or {}).get("verlauf", [])}
@@ -135,7 +139,8 @@ def build_teams(result: dict) -> dict:
             "kader_quelle": kader_quelle, "metrics": metrics, "profiles": compute.PROFILES,
             "profil_standard": compute.ACTIVE_PROFILE, "norm_standard": compute.ACTIVE_NORM,
             "divisions": result.get("divisions", {}), "kuerzel": KUERZEL}
-    return {"meta": meta, "teams": teams}
+    # exakte Szenarien der letzten Woche der Regular Season (powerranking.szenarien), sonst None
+    return {"meta": meta, "teams": teams, "szenarien": (result.get("power_ranking") or {}).get("szenarien")}
 
 
 # ---------------------------------------------------------------- schedule.json
@@ -335,7 +340,8 @@ def build_keeper(result: dict) -> dict | None:
         liga["altersprofil"] = liga["altersprofil"] | {
             "positionen": {pos(p): v for p, v in liga["altersprofil"]["positionen"].items()}}
     # Draft des Folgejahrs (Stufe 4): feste Reihenfolge erst, wenn alle Playoff-Spiele entschieden sind und ESPN nicht von
-    # der Annahme abweicht; abweichung = Wochen mit Abweichung (dann auch keine Endplatz-Verteilung in teams.json)
+    # der Liga-Regel samt Annahme zur Trostrunde abweicht; abweichung = Wochen mit Abweichung (dann auch keine Endplatz-
+    # Verteilung in teams.json)
     endplatz = (result.get("power_ranking") or {}).get("endplatz") or {}
     draft_next = {"saison": result["season"] + 1, "reihenfolge": endplatz.get("draft"), "endplatz": endplatz.get("fest"),
                   "abweichung": endplatz.get("abweichung") or [], "espn_bestaetigt": endplatz.get("espn_bestaetigt")}
