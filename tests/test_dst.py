@@ -7,6 +7,7 @@
 Aufruf: python -m pytest -q tests/test_dst.py
 """
 
+import copy
 import json
 import statistics
 from decimal import Decimal
@@ -58,6 +59,22 @@ def by_abbrev(result: dict) -> dict[str, dict]:
 IM_SCHNAPPSCHUSS = {2: {}, 3: {}, 4: {3: {-16018: "14", -16011: "16"}}}
 
 
+def vorjahr_im_scoring_w2(data: dict | None) -> dict | None:
+    """Kopie des D/ST-Vorjahrs mit appliedTotal aus den Rohstats im Liga-Scoring von W2 (Referenzstand Notion).
+
+    Ändert die Liga das D/ST-Scoring, rechnet ESPN auch das Vorjahr neu und der Wochenabruf ersetzt den Auszug
+    (espn_fetch.check_prior_scoring); mit dem appliedTotal der Datei würden die Referenzwerte dann rot und hielten die
+    App-Daten auf (Befund Gegenprüfung 08.12.2026). Bis dahin ist das Ergebnis gleich der Datei.
+    """
+    if data is None:
+        return None
+    data = copy.deepcopy(data)
+    table = ef.scoring_table(ef.load_json(ef.week_dir(2026, 2) / "mSettings.json")["settings"])
+    for _, s in ef.dst_prior_weeks(data, 2025):
+        s["appliedTotal"] = float(ef.league_points(s["stats"], table, ef.POSITION_SLOTS[ef.DST_POSITION]))
+    return data
+
+
 class Schnappschuss(rawdata.Season):
     """Saison, die von den übernommenen Stat-Korrekturen nur die Ist-Einträge der Spieler aus erlaubt anwendet
     (Woche → Spieler-IDs); ohne erlaubt der Dienstags-Stand. Spielstände bleiben außen vor – D/ST-Faktoren und
@@ -69,6 +86,11 @@ class Schnappschuss(rawdata.Season):
 
     def statkorrektur(self, week: int) -> dict:
         return {pid: e for pid, e in super().statkorrektur(week).items() if pid in self.erlaubt.get(week, {})}
+
+    def prior_dst(self) -> dict | None:
+        """D/ST-Vorjahr im Liga-Scoring von W2 (vorjahr_im_scoring_w2): Die Notion-Referenz bleibt beim Scoring von
+        damals, auch wenn der Wochenabruf den Auszug nach einer Scoring-Änderung ersetzt."""
+        return self._get("prior_dst_w2", lambda: vorjahr_im_scoring_w2(rawdata.Season.prior_dst(self)))
 
 
 def schnappschuss(through: int, ratings_week: int) -> Schnappschuss:

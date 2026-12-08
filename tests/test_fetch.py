@@ -146,10 +146,13 @@ def ok(data) -> FakeResponse:
     return FakeResponse(200, json.dumps(data).encode())
 
 
-def fake_pool(weeks, with_actual=False, dst_games=None) -> dict:
+def fake_pool(weeks, with_actual=False, dst_games=None, dst_points=18.0) -> dict:
     """Erfundener Spielerpool: „Testspieler 1…300“, die ersten 32 sind D/ST, der Rest RB.
 
-    weeks: Wochen mit Projektion (und bei with_actual auch Ist). dst_games: Vorjahresspiele je D/ST.
+    weeks: Wochen mit Projektion (und bei with_actual auch Ist). dst_games: Vorjahresspiele je D/ST, jedes mit 4 Sacks
+    (Stat 99) und Stat 89 (0 Punkte zugelassen) und appliedTotal dst_points. Im echten Liga-Scoring der W1-Datei zählt
+    ein Sack 2 Punkte, Stat 89 im D/ST-Slot 10 statt der Grundpunkte 12: Der Standard 18,0 passt also zum Liga-Scoring
+    wie ESPNs echte Antwort, mit den Grundpunkten wären es 20 (espn_fetch.dst_mismatches).
     """
     players = []
     for pid in range(1, 301):
@@ -164,7 +167,8 @@ def fake_pool(weeks, with_actual=False, dst_games=None) -> dict:
                        "appliedTotal": 10.0, "stats": {"210": 1}} for w in weeks]
         if dst_games is not None and pid <= 32:
             stats += [{"seasonId": 2025, "statSourceId": 0, "statSplitTypeId": 1, "scoringPeriodId": w,
-                       "appliedTotal": 8.0, "stats": {"210": 1}} for w in range(1, dst_games(pid) + 1)]
+                       "appliedTotal": dst_points, "stats": {"210": 1, "99": 4.0, "89": 1.0}}
+                      for w in range(1, dst_games(pid) + 1)]
         players.append({"id": pid, "onTeamId": 0, "player": {
             "id": pid, "fullName": f"Testspieler {pid}", "defaultPositionId": 16 if pid <= 32 else 2, "stats": stats}})
     if dst_games is not None:
@@ -211,6 +215,8 @@ class FakeLeague:
         self.requests: list[tuple] = []
         self.drafted = True
         self.dst_games = lambda pid: 17
+        self.dst_points = 18.0            # appliedTotal je D/ST-Vorjahreswoche (ESPN rechnet im Liga-Scoring von heute)
+        self.scoring_answer = None        # Liga-Scoring von heute (mSettings ohne Woche), sonst das der Vorlage
         self.prior_answer = fake_prior_positions   # leaguedefaults-Antwort des Vorjahrs (Positions-Grundlage)
         self.schedule_teams = 33          # inkl. Team 0 (Free Agent)
         self.standings_echo = None        # abweichende Woche im mStandings-Echo
@@ -264,7 +270,7 @@ class FakeLeague:
                 return ok(self.ist_answer(weeks)) if self.ist_status == 200 else FakeResponse(self.ist_status, b"down")
             if "filterStatsForTopScoringPeriodIds" in flt:
                 self.requests.append(("dst_vorjahr",))
-                return ok(fake_pool([], dst_games=self.dst_games))
+                return ok(fake_pool([], dst_games=self.dst_games, dst_points=self.dst_points))
             stat_weeks = flt["filterStatsForCurrentSeasonScoringPeriodId"]["value"]
             if "filterRanksForScoringPeriodIds" in flt:
                 self.requests.append(("kona", stat_weeks[0]))
@@ -282,9 +288,9 @@ class FakeLeague:
         if view == "mMatchupScore" and week is None:   # Spielplan von heute (Stat-Korrekturen)
             self.requests.append(("spielplan_aktuell",))
             return ok(self.current_schedule())
-        if view == "mSettings" and week is None:   # Liga-Scoring für die Positions-Grundlage (echtes W1-mSettings)
+        if view == "mSettings" and week is None:   # Liga-Scoring von heute (echtes W1-mSettings oder scoring_answer)
             self.requests.append(("scoring",))
-            return self.week_answers[("mSettings", self.final_week)]
+            return self.scoring_answer or self.week_answers[("mSettings", self.final_week)]
         self.requests.append((view, week))
         if view == "mStandings":
             return ok({"id": ef.LEAGUE_ID, "seasonId": 2026, "scoringPeriodId": self.standings_echo or week,
@@ -331,8 +337,8 @@ def test_neue_datei_je_woche_ueberschreibt_finale_wochen_nicht(espn_week3):
         assert not (ef.week_dir(2026, week) / ef.ROS_FILE).exists()  # … ROS/Standings nicht (nur „jetzt“ zu haben)
     assert ("kona", 1) in espn_week3.requests and ("kona", 2) in espn_week3.requests
     espn_week3.requests.clear()
-    assert ef.cmd_due(2026, date(2026, 9, 30)) == 0   # Nachlauf: Spielplan, FantasyPros, nflverse, Stat-Korrekturen
-    assert espn_week3.requests == [("spielplan", 2026)] + [("fantasypros", p) for p in fantasypros.POSITIONS] \
+    assert ef.cmd_due(2026, date(2026, 9, 30)) == 0   # Nachlauf: Scoring, Spielplan, FantasyPros, nflverse, Korrekturen
+    assert espn_week3.requests == [("scoring",), ("spielplan", 2026)] + [("fantasypros", p) for p in fantasypros.POSITIONS] \
         + [("nflverse",), ("spielplan_aktuell",), ("ist", (1, 2, 3))]
     assert not any((ef.week_dir(2026, week) / ef.STATKORREKTUR_FILE).exists() for week in (1, 2, 3))
 
@@ -425,8 +431,9 @@ def test_saisondateien(espn_week3):
     before = files["schedule"].stat().st_mtime_ns
     assert ef.cmd_due(2026, date(2026, 9, 30)) == 0
     assert files["draft"].exists()
-    assert ("dst_vorjahr",) not in espn_week3.requests               # einmalig
-    assert not any(key[0] in ("positionen_vorjahr", "scoring") for key in espn_week3.requests)  # einmalig
+    assert ("dst_vorjahr",) not in espn_week3.requests               # einmalig, solange das Liga-Scoring passt
+    assert not any(key[0] == "positionen_vorjahr" for key in espn_week3.requests)
+    assert espn_week3.requests.count(("scoring",)) == 1              # nur der Abgleich mit dem Liga-Scoring
     assert files["schedule"].stat().st_mtime_ns == before            # unverändert → nicht neu geschrieben
     assert [r for r in espn_week3.requests if r[0] == "fantasypros"] == [("fantasypros", p) for p in fantasypros.POSITIONS]
 
@@ -485,11 +492,11 @@ def test_dst_vorjahr_braucht_alle_17_spiele(espn_week3, capsys):
 
 def test_positionen_vorjahr_einmalig(espn_week3):
     """basis/positionen_2025.json: Scoring aus mSettings der laufenden Saison, Antwort von leaguedefaults 2025,
-    gespeichert wird nur der Auszug; der nächste Lauf fragt nicht erneut."""
+    gespeichert wird nur der Auszug; der nächste Lauf gleicht nur das Liga-Scoring ab und holt den Auszug nicht neu."""
     path = ef.season_files(2026)["prior_positions"]
     assert ef.cmd_due(2026, date(2026, 9, 29)) == 0
     assert ("positionen_vorjahr", ef.LEAGUE_DEFAULTS_URL.format(season=2025)) in espn_week3.requests
-    assert ("scoring",) in espn_week3.requests
+    assert espn_week3.requests.count(("scoring",)) == 1             # ohne gespeicherte Auszüge kein Abgleich vorab
     saved = json.loads(path.read_bytes())
     assert (saved["saison"], len(saved["teams"]), saved["wochen"]) == (2025, 32, list(range(1, 18)))
     # erfundene Rohstats von Team 1 (201 Passing Yards, 1 Passing TD) im echten Liga-Scoring der W1-Datei
@@ -497,11 +504,12 @@ def test_positionen_vorjahr_einmalig(espn_week3):
     expected = float(ef.to_points(ef.league_points({"3": 201.0, "4": 1.0}, table, "0")))
     assert saved["teams"]["1"]["QB"] == {"pts": [expected] * 17, "n": [1] * 17}
     assert saved["scoring"] == {str(k): float(v[0]) for k, v in sorted(table.items())}
+    assert "overrides" not in saved                                  # Overrides gibt es nur für D/ST: Auszug wie bisher
     assert b"Testspieler" not in path.read_bytes()
     assert path.stat().st_size < 50_000                              # Auszug (echt rund 25 KB), nicht die 4-MB-Rohantwort
     espn_week3.requests.clear()
-    assert ef.cmd_due(2026, date(2026, 9, 30)) == 0   # Nachlauf: Spielplan, FantasyPros, nflverse, Stat-Korrekturen
-    assert espn_week3.requests == [("spielplan", 2026)] + [("fantasypros", p) for p in fantasypros.POSITIONS] \
+    assert ef.cmd_due(2026, date(2026, 9, 30)) == 0   # Nachlauf: Scoring, Spielplan, FantasyPros, nflverse, Korrekturen
+    assert espn_week3.requests == [("scoring",), ("spielplan", 2026)] + [("fantasypros", p) for p in fantasypros.POSITIONS] \
         + [("nflverse",), ("spielplan_aktuell",), ("ist", (1, 2, 3))]
 
 
@@ -528,6 +536,109 @@ def test_positionen_vorjahr_fehler_nur_warnung(espn_week3, capsys):
     espn_week3.prior_answer = fake_prior_positions
     assert ef.cmd_due(2026, date(2026, 9, 30)) == 0
     assert path.exists()
+
+
+def geaendertes_scoring(espn: FakeLeague, stat_id: int, points: float) -> FakeResponse:
+    """Liga-Scoring von heute als erfundene Änderung des Vorlage-mSettings: stat_id bekommt neue Punkte, auch im
+    D/ST-Slot, falls es dort einen Override gibt."""
+    data = json.loads(espn.week_answers[("mSettings", espn.final_week)].content)
+    for item in data["settings"]["scoringSettings"]["scoringItems"]:
+        if item["statId"] == stat_id:
+            item["points"] = points
+            if "16" in (item.get("pointsOverrides") or {}):
+                item["pointsOverrides"]["16"] = points
+    return ok(data)
+
+
+def test_vorjahres_auszuege_neu_bei_geaendertem_scoring(espn_week3, capsys):
+    """Ändert die Liga das Scoring, rechnet ESPN auch das Vorjahr neu (Befund Stat 105, 08.12.2026): Der Wochenabruf
+    gleicht beide Vorjahres-Auszüge in jedem Lauf mit dem Liga-Scoring laut ESPN ab und holt einen abweichenden neu,
+    mit demselben Scoring wie im Abgleich; passt alles, fragt er nur das Scoring ab."""
+    files = ef.season_files(2026)
+    assert ef.cmd_due(2026, date(2026, 9, 29)) == 0
+    dst_vorher = files["prior_dst"].read_bytes()
+    # erfundene Änderung: ein Sack (Stat 99) zählt 1 statt 2 Punkte, ESPN rechnet das D/ST-Vorjahr neu (4 + 10 = 14)
+    espn_week3.scoring_answer = geaendertes_scoring(espn_week3, 99, 1.0)
+    espn_week3.dst_points = 14.0
+    espn_week3.requests.clear()
+    capsys.readouterr()
+    assert ef.cmd_due(2026, date(2026, 9, 30)) == 0
+    out = capsys.readouterr().out
+    assert "kona_dst_2025.json: 544 Vorjahreswochen passen nicht mehr" in out
+    assert "positionen_2025.json rechnet mit dem alten Scoring" in out
+    assert ("dst_vorjahr",) in espn_week3.requests and any(r[0] == "positionen_vorjahr" for r in espn_week3.requests)
+    assert espn_week3.requests.count(("scoring",)) == 1   # der Neuabruf rechnet mit dem Scoring des Abgleichs
+    dst = ef.load_json(files["prior_dst"])
+    assert files["prior_dst"].read_bytes() != dst_vorher
+    assert {s["appliedTotal"] for e in dst["players"] for s in e["player"]["stats"] if s["seasonId"] == 2025} == {14.0}
+    assert ef.load_json(files["prior_positions"])["scoring"]["99"] == 1.0
+    assert out.count("Liga-Scoring geändert") == 2
+    espn_week3.requests.clear()
+    assert ef.cmd_due(2026, date(2026, 9, 30)) == 0     # nächster Lauf: alles passt, nur der Abgleich
+    assert espn_week3.requests.count(("scoring",)) == 1
+    assert ("dst_vorjahr",) not in espn_week3.requests and not any(r[0] == "positionen_vorjahr" for r in espn_week3.requests)
+    assert "Liga-Scoring geändert" not in capsys.readouterr().out
+
+
+def test_dst_vorjahr_wird_nur_passend_ersetzt(espn_week3, capsys):
+    """Liefert ESPN nach einer Scoring-Änderung noch die alten D/ST-Punkte, bleibt der alte Auszug stehen und der Lauf
+    warnt – sonst holte und committete jeder Lauf einen Auszug, der nicht stimmt. Der Positions-Auszug kommt trotzdem
+    neu, die fällige Woche auch."""
+    files = ef.season_files(2026)
+    assert ef.cmd_due(2026, date(2026, 9, 29)) == 0
+    dst_vorher = files["prior_dst"].read_bytes()
+    espn_week3.scoring_answer = geaendertes_scoring(espn_week3, 99, 1.0)   # dst_points bleibt 18: ESPN noch alt
+    capsys.readouterr()
+    assert ef.cmd_due(2026, date(2026, 9, 30)) == 0
+    out, err = capsys.readouterr()
+    assert files["prior_dst"].read_bytes() == dst_vorher
+    assert "passt auch nach dem Neuabruf in 544 Wochen nicht zum Liga-Scoring" in err
+    assert "Fehler bei Saisondateien oder beim Nachholen" in out
+    assert ef.load_json(files["prior_positions"])["scoring"]["99"] == 1.0
+    assert ef.is_final(2026, 3)
+
+
+def kaputtes_scoring(espn: FakeLeague) -> FakeResponse:
+    """mSettings der Liga, aber mit einer Liste statt des settings-Objekts (erfunden)."""
+    data = json.loads(espn.week_answers[("mSettings", espn.final_week)].content)
+    data["settings"] = ["x"]
+    return ok(data)
+
+
+@pytest.mark.parametrize("antwort, meldung", [(lambda espn: FakeResponse(503, b"down"), "HTTP 503"),
+                                              (kaputtes_scoring, "mSettings ohne scoringSettings.scoringItems")],
+                         ids=["ausfall", "unbrauchbar"])
+def test_scoring_abgleich_ausfall_nur_warnung(espn_week3, capsys, antwort, meldung):
+    """Ist das Liga-Scoring nicht abrufbar oder unbrauchbar (Befund Gegenprüfung: eine Liste statt eines Objekts machte
+    den Lauf rot), bleiben beide Auszüge unverändert stehen; Warnung, der Lauf bleibt grün."""
+    files = ef.season_files(2026)
+    assert ef.cmd_due(2026, date(2026, 9, 29)) == 0
+    vorher = {key: files[key].read_bytes() for key in ("prior_dst", "prior_positions")}
+    espn_week3.scoring_answer = antwort(espn_week3)
+    espn_week3.requests.clear()
+    capsys.readouterr()
+    assert ef.cmd_due(2026, date(2026, 9, 30)) == 0
+    out, err = capsys.readouterr()
+    assert {key: files[key].read_bytes() for key in vorher} == vorher
+    assert "Liga-Scoring (mSettings)" in err and meldung in err and "Fehler bei Saisondateien" in out
+    assert not any(r[0] in ("dst_vorjahr", "positionen_vorjahr") for r in espn_week3.requests)
+
+
+def test_unlesbarer_vorjahres_auszug_wird_neu_geholt(espn_week3, capsys):
+    """Ein kaputter Auszug gilt als veraltet und kommt neu; die Meldung nennt nur Datei und Fehlerart, keinen Inhalt."""
+    files = ef.season_files(2026)
+    assert ef.cmd_due(2026, date(2026, 9, 29)) == 0
+    richtig = {key: files[key].read_bytes() for key in ("prior_dst", "prior_positions")}
+    files["prior_positions"].write_bytes(b'{"kaputt')
+    files["prior_dst"].write_bytes(b'{"players": [{"kaputt": 1}]}')
+    capsys.readouterr()
+    assert ef.cmd_due(2026, date(2026, 9, 30)) == 0
+    out = capsys.readouterr().out
+    assert files["prior_positions"].read_bytes() == richtig["prior_positions"]
+    assert ef.dst_mismatches(ef.load_json(files["prior_dst"]), 2025, ef.scoring_table(
+        week_views(1, final=True)["mSettings"]["settings"])) == 0
+    assert "positionen_2025.json unlesbar (JSONDecodeError)" in out and "kona_dst_2025.json unlesbar (KeyError)" in out
+    assert "kaputt" not in out
 
 
 def test_spielplan_fehler_blockiert_die_woche_nicht(espn_week3):
@@ -1126,11 +1237,13 @@ def test_scoring_table_und_league_points():
     assert ef.league_points(stats, table, "0") == Decimal("21")      # 10 + 8 + 5 − 2; 999 und 210 zählen nicht
     assert ef.league_points(stats, table, "16") == Decimal("23")     # D/ST-Slot: Override 0 statt −2
     assert ef.league_points({}, table, "2") == 0
-    for settings in (None, {}, {"scoringSettings": {}}, {"scoringSettings": {"scoringItems": []}}):
-        with pytest.raises(ef.FetchError, match="scoringItems"):
+    for settings in (None, {}, {"scoringSettings": {}}, {"scoringSettings": {"scoringItems": []}},
+                     ["x"], {"scoringSettings": ["x"]}, {"scoringSettings": {"scoringItems": {"x": 1}}}):
+        with pytest.raises(ef.FetchError, match="scoringItems"):   # auch falsche Typen (Befund Gegenprüfung)
             ef.scoring_table(settings)
-    with pytest.raises(ef.FetchError, match="unbrauchbar"):
-        ef.scoring_table({"scoringSettings": {"scoringItems": [{"statId": 3}]}})
+    for items in ([{"statId": 3}], ["x"], [{"statId": 3, "points": 1, "pointsOverrides": ["x"]}]):
+        with pytest.raises(ef.FetchError, match="unbrauchbar"):
+            ef.scoring_table({"scoringSettings": {"scoringItems": items}})
 
 
 def test_league_points_trifft_espn_im_liga_scoring():
@@ -1206,6 +1319,38 @@ def test_check_positions():
     data["players"][8]["player"]["defaultPositionId"] = 2
     with pytest.raises(ef.FetchError, match="0 statt 17 Wochen bei Team 9"):
         ef.check_positions(ef.positions_extract(data, 2025, table))
+
+
+def test_positions_scoring_mit_overrides():
+    """Overrides der Slots QB bis K (erfunden: ein TE-Premium) hält der Positions-Auszug fest, D/ST-Overrides nicht;
+    ohne solche Overrides bleibt der Auszug wie bisher (kein Schlüssel „overrides“)."""
+    table = ef.scoring_table(SCORING)
+    assert ef.positions_scoring(table) == {"scoring": {"3": 0.04, "4": 4.0, "53": 1.0, "72": -2.0}}
+    te = dict(table)
+    points, over = te[53]
+    te[53] = (points, {**over, "6": Decimal("1.5")})
+    assert ef.positions_scoring(te)["overrides"] == {"6": {"53": 1.5}}
+    plain = ef.positions_extract(fake_prior_positions(), 2025, table)
+    assert "overrides" not in plain and not ef.positions_stale(plain, table) and ef.positions_stale(plain, te)
+    with_te = ef.positions_extract(fake_prior_positions(), 2025, te)
+    assert with_te["overrides"] == {"6": {"53": 1.5}} and list(with_te)[-2:] == ["overrides", "teams"]
+    assert not ef.positions_stale(with_te, te) and ef.positions_stale(with_te, table)
+    assert ef.positions_stale({}, table)                              # ohne festgehaltenes Scoring: veraltet
+
+
+def test_dst_mismatches():
+    """Gezählt werden nur Vorjahreswochen mit Einsatz; appliedTotal auf zwei Stellen gegen die Rohstats im Slot 16."""
+    table = ef.scoring_table(week_views(1, final=True)["mSettings"]["settings"])
+    data = fake_pool([], dst_games=lambda pid: 17)
+    assert ef.dst_mismatches(data, 2025, table) == 0
+    weeks = [s for s in data["players"][0]["player"]["stats"] if s["seasonId"] == 2025]
+    weeks[0]["appliedTotal"] = 18.004                                  # Rundungsrest: passt
+    weeks[1]["appliedTotal"] = 20.0                                    # Grundpunkte statt D/ST-Slot (89: 12 statt 10)
+    weeks[2]["stats"] = {"99": 4.0}                                    # ohne Einsatz: zählt nicht
+    weeks[3]["appliedTotal"], weeks[3]["seasonId"] = 9.0, 2024         # andere Saison: zählt nicht
+    assert ef.dst_mismatches(data, 2025, table) == 1
+    assert ef.dst_mismatches(data, 2024, table) == 1
+    assert sum(1 for _ in ef.dst_prior_weeks(data, 2025)) == 32 * 17 - 2
 
 
 # ---------------------------------------------------------------- Archiv-Vergleich

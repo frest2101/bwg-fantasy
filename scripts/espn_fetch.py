@@ -15,7 +15,9 @@ Ablage je Saison (--due):
     nfl/proTeamSchedules_wl.json                           NFL-Spielplan mit Byes, wird aktualisiert
     draft/mDraftDetail.json                                Draft und Keeper, einmalig
     basis/kona_dst_<vorjahr>.json, proTeamSchedules_wl_<vorjahr>.json   D/ST-Grundlage des Vorjahrs, einmalig
-    basis/positionen_<vorjahr>.json                        Positions-Grundlage des Vorjahrs (QB, RB, WR, TE, K), einmalig
+    basis/positionen_<vorjahr>.json                        Positions-Grundlage des Vorjahrs (QB, RB, WR, TE, K), einmalig;
+                                                           beide Vorjahres-Auszüge neu, sobald sie nicht mehr zum
+                                                           Liga-Scoring laut ESPN passen (check_prior_scoring)
     fantasypros/sitemap.json                               FantasyPros-Adressen je Position (scripts/fantasypros.py), wird aktualisiert
     nflverse/players.json                                  Geburtsdatum, Rookie-Saison und Draft je Pool-Spieler (scripts/nflverse.py), wird aktualisiert
 Tageslauf (--transactions --pool --wetter --marktwert, Action stündlich von etwa 05:00 Uhr bis Mitternacht deutscher Zeit):
@@ -355,7 +357,10 @@ def scoring_table(settings: dict) -> dict[int, tuple[Decimal, dict[str, Decimal]
 
     pointsOverrides kommen nur für Slot "16" (D/ST) vor, z. B. statId 89 (0 Punkte zugelassen) dort 10 statt 12.
     """
-    items = ((settings or {}).get("scoringSettings") or {}).get("scoringItems")
+    # Typen prüfen, nicht nur Felder: eine Liste statt eines Objekts gäbe sonst einen AttributeError, der den
+    # Wochenabruf rot machte – der Abgleich der Vorjahres-Auszüge liest das Scoring in jedem Lauf
+    block = settings.get("scoringSettings") if isinstance(settings, dict) else None
+    items = block.get("scoringItems") if isinstance(block, dict) else None
     if not isinstance(items, list) or not items:
         raise FetchError("mSettings ohne scoringSettings.scoringItems")
     try:
@@ -386,7 +391,8 @@ def positions_extract(data: dict, prior_season: int, table: dict[int, tuple[Deci
     Spieler mit defaultPositionId QB, RB, WR, TE oder K; je Wochen-Ist der Saison prior_season mit Einsatz (210 == 1)
     zählen die Punkte im Liga-Scoring beim NFL-Team des Spiels (proTeamId des Stat-Eintrags – nach einem Trade
     zählt jede Woche beim damaligen Team). Je (Team, Position, Woche) Summe der Punkte und Zahl der Spieler; Woche
-    ohne Einsatz der Position: pts null, n 0. Nur Summen, keine Spieler-IDs oder Namen.
+    ohne Einsatz der Position: pts null, n 0. Nur Summen, keine Spieler-IDs oder Namen. Dazu das Scoring, mit dem
+    der Auszug rechnet (positions_scoring), für den Abgleich mit dem Liga-Scoring laut ESPN (check_prior_scoring).
     """
     sums: dict[tuple[int, int, int], Decimal] = {}
     counts: dict[tuple[int, int, int], int] = {}
@@ -417,7 +423,7 @@ def positions_extract(data: dict, prior_season: int, table: dict[int, tuple[Deci
                       f"pts = Summe je NFL-Team des Spiels, Position (defaultPositionId) und Woche, n = Zahl der Spieler",
             "positionen": {str(pos): name for pos, name in OFFENSE_POSITIONS.items()},
             "wochen": weeks,
-            "scoring": {str(stat_id): float(table[stat_id][0]) for stat_id in sorted(table)},
+            **positions_scoring(table),
             "teams": teams}
 
 
@@ -441,18 +447,18 @@ def check_positions(extract: dict) -> None:
             f"{games} statt {NFL_GAMES} Wochen bei Team {team}" for team, games in short.items()))
 
 
-def fetch_prior_positions(session: requests.Session, season: int) -> bytes:
+def fetch_prior_positions(session: requests.Session, season: int,
+                          table: dict[int, tuple[Decimal, dict[str, Decimal]]] | None = None) -> bytes:
     """Vorjahresgrundlage Positions-Matchup: je NFL-Team, Position (QB, RB, WR, TE, K) und Woche des Vorjahrs die
     Punktsumme im Liga-Scoring und die Zahl der Spieler mit Einsatz – ein Auszug von rund 25 KB statt 4,4 MB Rohantwort.
 
     Über die Liga reichen Spielerstats nur als Top-N-Spiele ins Vorjahr; leaguedefaults/3 liefert das Wochen-Ist der
     Saison mit Rohstats und dem NFL-Team je Spiel. appliedTotal ist dort ESPN-Standard-Scoring, deshalb rechnet der
-    Auszug die Punkte mit dem Liga-Scoring der laufenden Saison (mSettings) aus den Rohstats neu (wie D/ST).
+    Auszug die Punkte mit dem Liga-Scoring der laufenden Saison (mSettings) aus den Rohstats neu (wie D/ST); table
+    ist dieses Scoring, wenn der Aufrufer es schon geholt hat (check_prior_scoring), sonst holt es fetch_scoring.
     """
-    _, settings = get_json(session, league_url(season), {"view": "mSettings"})
-    if (settings.get("id"), settings.get("seasonId")) != (LEAGUE_ID, season):
-        raise FetchError(f"mSettings passt nicht zu Liga und Saison: {(settings.get('id'), settings.get('seasonId'))}")
-    table = scoring_table(settings.get("settings"))
+    if table is None:
+        table = fetch_scoring(session, season)
     players = {"limit": 3000, "sortPercOwned": {"sortPriority": 1, "sortAsc": False},
                "filterStatsForSourceIds": {"value": [STAT_ACTUAL]}, "filterStatsForSplitTypeIds": {"value": [SPLIT_WEEK]}}
     _, data = get_json(session, LEAGUE_DEFAULTS_URL.format(season=season - 1), {"view": KONA_VIEW},
@@ -467,6 +473,94 @@ def fetch_prior_positions(session: requests.Session, season: int) -> bytes:
         raise FetchError(f"Positionen Vorjahr: Antwort unbrauchbar ({exc!r})") from exc
     check_positions(extract)
     return positions_dumps(extract)
+
+
+# ---------------------------------------------------------------- Vorjahres-Auszüge gegen das Liga-Scoring (08.12.2026)
+
+def fetch_scoring(session: requests.Session, season: int) -> dict[int, tuple[Decimal, dict[str, Decimal]]]:
+    """Liga-Scoring laut ESPN jetzt (mSettings ohne Woche) als scoring_table."""
+    _, settings = get_json(session, league_url(season), {"view": "mSettings"})
+    if (settings.get("id"), settings.get("seasonId")) != (LEAGUE_ID, season):
+        raise FetchError(f"mSettings passt nicht zu Liga und Saison: {(settings.get('id'), settings.get('seasonId'))}")
+    return scoring_table(settings.get("settings"))
+
+
+def positions_scoring(table: dict[int, tuple[Decimal, dict[str, Decimal]]]) -> dict:
+    """Das Liga-Scoring, wie es der Positions-Auszug festhält: Grundpunkte je statId („scoring“) und, nur wenn es welche
+    gibt, die abweichenden Punkte der Slots von QB bis K („overrides“, Slot → statId → Punkte). Bisher gibt es Overrides
+    nur für D/ST; ein TE-Premium etwa wäre einer für Slot 6 und änderte die Punkte des Auszugs."""
+    held = {"scoring": {str(stat_id): float(table[stat_id][0]) for stat_id in sorted(table)}}
+    overrides = {}
+    for pos in OFFENSE_POSITIONS:
+        slot = POSITION_SLOTS[pos]
+        found = {str(stat_id): float(over[slot]) for stat_id, (_, over) in sorted(table.items()) if slot in over}
+        if found:
+            overrides[slot] = found
+    if overrides:
+        held["overrides"] = overrides
+    return held
+
+
+def positions_stale(extract: dict, table: dict[int, tuple[Decimal, dict[str, Decimal]]]) -> bool:
+    """Rechnet der Positions-Auszug mit einem anderen Liga-Scoring als table (Grundpunkte, Overrides von QB bis K)?"""
+    held = positions_scoring(table)
+    return any(extract.get(key) != held.get(key) for key in ("scoring", "overrides"))
+
+
+def dst_prior_weeks(data: dict, prior_season: int):
+    """Vorjahreswochen im D/ST-Auszug, wie dst.prior_points sie zählt (Ist mit Einsatz): je (Spieler, Stat-Eintrag).
+    Auch für die Notion-Referenztests, die appliedTotal im Liga-Scoring von W2 nachrechnen (test_dst, test_daten)."""
+    for entry in data["players"]:
+        player = entry["player"]
+        if player.get("defaultPositionId") != DST_POSITION:
+            continue
+        for s in player.get("stats", []):
+            if ((s.get("seasonId"), s.get("statSourceId"), s.get("statSplitTypeId")) == (prior_season, STAT_ACTUAL, SPLIT_WEEK)
+                    and (s.get("stats") or {}).get(STAT_PLAYED) == 1):
+                yield player, s
+
+
+def dst_mismatches(data: dict, prior_season: int, table: dict[int, tuple[Decimal, dict[str, Decimal]]]) -> int:
+    """Zahl der Vorjahreswochen im D/ST-Auszug (dst_prior_weeks), deren appliedTotal nicht den Rohstats im
+    Liga-Scoring table entspricht (Slot 16, auf zwei Stellen). ESPN rechnet appliedTotal beim Abruf im Liga-Scoring von
+    dann; der Auszug vom 29.09.2026 traf alle 544 Wochen 2025 (nachgerechnet 08.12.2026)."""
+    slot = POSITION_SLOTS[DST_POSITION]
+    return sum(to_points(league_points(s["stats"], table, slot)) != to_points(s["appliedTotal"])
+               for _, s in dst_prior_weeks(data, prior_season))
+
+
+def check_prior_scoring(session: requests.Session, season: int, files: dict[str, Path]
+                        ) -> tuple[dict[int, tuple[Decimal, dict[str, Decimal]]] | None, set[Path], int]:
+    """Abgleich der gespeicherten Vorjahres-Auszüge mit dem Liga-Scoring laut ESPN jetzt (jeder Wochenabruf).
+
+    ESPN rechnet nach einer Scoring-Änderung auch Vergangenes neu (Stat 105, Oktober 2026), ein einmal geholter Auszug
+    veraltet dann still: Der Positions-Auszug hält sein Scoring fest (positions_stale), beim D/ST-Auszug werden die
+    Vorjahreswochen aus den Rohstats nachgerechnet (dst_mismatches); ein unlesbarer Auszug gilt ebenso als veraltet.
+    Gibt (Scoring, veraltete Dateien, Fehler) zurück; ohne gespeicherten Auszug fragt er ESPN nicht (Scoring None).
+    Meldungen nennen nur Datei und Fehlerart, nie Dateiinhalt (die Logs der Action sind öffentlich).
+    """
+    present = {key: files[key] for key in ("prior_dst", "prior_positions") if files[key].exists()}
+    if not present:
+        return None, set(), 0
+    try:
+        table = fetch_scoring(session, season)
+    except FetchError as exc:
+        print(f"  {'Liga-Scoring (mSettings)':<34} FEHLER – {exc}", file=sys.stderr)
+        return None, set(), 1
+    stale = set()
+    for key, path in present.items():
+        try:
+            data = json.loads(path.read_bytes())   # direkt, damit die Meldung die Ursache nennt (JSONDecodeError)
+            wrong = dst_mismatches(data, season - 1, table) if key == "prior_dst" else positions_stale(data, table)
+        except (ValueError, KeyError, TypeError, AttributeError, ArithmeticError, OSError) as exc:
+            warn(f"{rel(path)} unlesbar ({type(exc).__name__}) – der Auszug wird neu geholt")
+            stale.add(path)
+            continue
+        if wrong:
+            detail = f": {wrong} Vorjahreswochen passen nicht mehr" if key == "prior_dst" else " rechnet mit dem alten Scoring"
+            warn(f"Liga-Scoring geändert – {rel(path)}{detail}, der Auszug wird neu geholt")
+            stale.add(path)
+    return table, stale, 0
 
 
 def save_atomic(path: Path, content: bytes) -> None:
@@ -700,21 +794,36 @@ def last_past_week(season: int, today: date) -> int:
 
 def refresh_season_files(session: requests.Session, season: int, today: date) -> int:
     """Saisondateien: NFL-Spielplan, FantasyPros-Sitemap und nflverse-Stammdaten bei jedem Lauf (Verlegungen, neue
-    Spieler); Draft, D/ST- und Positions-Vorjahr einmalig.
+    Spieler); Draft, D/ST- und Positions-Vorjahr einmalig – die beiden Vorjahres-Auszüge neu, sobald sie nicht mehr
+    zum Liga-Scoring laut ESPN passen (check_prior_scoring; der alte bleibt, bis ein neuer gespeichert ist).
 
     Gibt die Zahl der Fehler zurück; eine fehlgeschlagene Datei versucht der nächste Lauf erneut.
     """
     import fantasypros  # erst hier: das Modul importiert espn_fetch
     import nflverse     # ebenso
     files = season_files(season)
+    table, stale, errors = check_prior_scoring(session, season, files)
+
+    def prior_dst() -> bytes:
+        # einen veralteten Auszug nur ersetzen, wenn der neue passt – sonst holte jeder Lauf ihn neu und committete
+        # ihn (Besitz und Status ändern die Bytes), ohne dass er stimmt
+        content = fetch_prior_dst(session, season, today)
+        if files["prior_dst"] in stale:
+            try:
+                wrong = dst_mismatches(json.loads(content), season - 1, table)
+            except (ValueError, KeyError, TypeError, AttributeError, ArithmeticError) as exc:
+                raise FetchError(f"D/ST-Vorjahr: Antwort unbrauchbar ({type(exc).__name__})") from exc
+            if wrong:
+                raise FetchError(f"D/ST-Vorjahr passt auch nach dem Neuabruf in {wrong} Wochen nicht zum Liga-Scoring")
+        return content
+
     jobs = [(files["schedule"], True, lambda: fetch_schedule(session, season)),
             (files["draft"], False, lambda: fetch_draft(session, season)),
             (files["prior_schedule"], False, lambda: fetch_schedule(session, season - 1)),
-            (files["prior_dst"], False, lambda: fetch_prior_dst(session, season, today)),
-            (files["prior_positions"], False, lambda: fetch_prior_positions(session, season))]
-    errors = 0
+            (files["prior_dst"], False, prior_dst),
+            (files["prior_positions"], False, lambda: fetch_prior_positions(session, season, table))]
     for path, refresh, job in jobs:
-        if path.exists() and not refresh:
+        if path.exists() and not refresh and path not in stale:
             continue
         try:
             content = job()
@@ -1118,7 +1227,8 @@ def cmd_due(season: int, today: date, stamp: str | None = None) -> int:
     """Alles Fällige: Saisondateien, nicht finale Wochen, fehlende Spielerpools finaler Wochen, Stat-Korrekturen.
 
     Saisondateien: NFL-Spielplan, Draft, Vorjahresgrundlagen basis/proTeamSchedules_wl_<vorjahr>.json,
-    basis/kona_dst_<vorjahr>.json und basis/positionen_<vorjahr>.json (siehe refresh_season_files).
+    basis/kona_dst_<vorjahr>.json und basis/positionen_<vorjahr>.json (siehe refresh_season_files; beide neu, sobald
+    sie nicht mehr zum Liga-Scoring laut ESPN passen).
     Finale Wochen werden nie überschrieben – auch nicht, wenn später eine Datei je Woche dazukommt; was ESPN dort
     später korrigiert, kommt als Auszug daneben (update_statkorrekturen, stamp = Abrufzeit UTC, Standard jetzt).
     Stand-Dateien (ROS-Auszug, mStandings) gibt es nur für die jüngste vergangene Woche: ESPN liefert sie nur
