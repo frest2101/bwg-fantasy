@@ -278,6 +278,14 @@ td.wrap,th.wrap{white-space:normal;min-width:12rem}
 .btn.more{white-space:normal;max-width:100%;text-align:center;line-height:1.25}
 .tbox+.fig,.tbox+.card,.tbox+.tbox,.lg+.tbox,.blk+.blk,.blk>.tbox+.lg+*{margin-top:16px}
 .blk{margin:0 0 16px}
+/* Playoff-Szenarien (szenarien.js): je Team eine Karte, nebeneinander, sobald zwei mit 320 px passen */
+.szg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:8px;margin:0 0 16px}
+.szt{background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:8px 12px;min-width:0}
+.szt.me{box-shadow:inset 3px 0 0 var(--ac)}
+.szt h4{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .5rem;font-size:1rem;margin:0 0 .3rem}
+.szt ul{margin:0;padding-left:1.1rem;font-size:.92rem}
+.szt li{margin:.15rem 0}
+.szt li ul{padding-left:1rem}
 .sw{margin-top:16px}
 @media (max-width:899px){.sw>*+*{margin-top:16px;display:block}}
 .up{color:var(--w);font-weight:700}.dn{color:var(--l);font-weight:700}.eq{color:var(--mu)}

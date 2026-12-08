@@ -96,6 +96,7 @@ async function start() {
 function setup(teams, sched) {
   S.meta = teams.meta;
   S.teams = teams.teams;
+  S.szen = teams.szenarien ?? null;          // Playoff-Szenarien, nur in der letzten Woche der Regular Season (szenarien.js)
   S.byId = new Map(S.teams.map(t => [t.team_id, t]));
   S.sched = sched;
   S.weeks = sched.weeks || [];
