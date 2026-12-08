@@ -187,10 +187,11 @@ function draftNext(box, K) {
     'Getauschte Picks sind nicht berücksichtigt.');
   U.ap(box, h('p', null, `Die Draft-Reihenfolge ${next} ist die umgekehrte Endplatzierung ${season}: Der Letzte hat Pick 1, der Meister Pick 10 – in jeder der zwölf Runden gleich (linear, ohne Lotterie). `,
     U.ib('draft-folgejahr', '')));
-  // ESPN paart anders als nach der Liga-Regel mit der Annahme zur Trostrunde oder meldet ein Unentschieden: keine Simulation und
-  // keine feste Reihenfolge, bis Regel und Annahme geprüft sind (sonst zählten echte Spiele in falschen Rollen)
+  // ESPN paart eine gewertete Runde anders als nach der Liga-Regel mit der Annahme zur Trostrunde, meldet ein Unentschieden
+  // oder einen anderen Endplatz: keine Simulation und keine feste Reihenfolge, bis Regel und Annahme geprüft sind (sonst
+  // zählten echte Spiele in falschen Rollen)
   if (ab.length && !fest) {
-    U.ap(box, h('p', {class: 'warn'}, `ESPN paart die Playoffs ab W${ab[0]} anders als nach der Liga-Regel – Endplatz und Draft-Reihenfolge ${next} werden geprüft und erscheinen danach hier.`),
+    U.ap(box, h('p', {class: 'warn'}, `ESPN weicht ab W${ab[0]} von der Rechnung ab (Paarungen nach Liga-Regel und Annahme zur Trostrunde, Unentschieden oder Endplatz) – Endplatz und Draft-Reihenfolge ${next} werden geprüft und erscheinen danach hier.`),
       U.legend(['draft-folgejahr', 'endplatz-sim']), h('p', {class: 'note'}, 'Getauschte Picks sind nicht berücksichtigt.'));
     return;
   }

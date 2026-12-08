@@ -2,8 +2,8 @@
 // Python rechnet alles (powerranking.szenarien: alle Ausgänge der Woche exakt abgezählt, ohne Unentschieden); die App setzt
 // daraus nur Sätze zusammen. Je Team und Ziel (Playoffs, Divisionssieg, Seed 1) und je Zweig (mit Sieg / mit Niederlage):
 // Status ja, nein oder offen; bei offen „wege“ (dann sicher) und „punkte“ (dann entscheiden die Punkte, gelesen nach den
-// wegen) als ODER-Liste von UND-Listen [Sieger, Verlierer] der übrigen Spiele, [] = in jedem Fall; „gegen“ = Teams, gegen
-// die dann die Punkte entscheiden können, mit dem PF-Abstand vor der Woche (+ = vorn).
+// wegen) als ODER-Liste von UND-Listen [Sieger, Verlierer] der übrigen Spiele, [] = in jedem Fall; „gegen“ = Teams gleicher
+// Bilanz, an deren PF-Vergleich das Ziel hängt, mit dem PF-Abstand vor der Woche (+ = vorn).
 let U, S, h;
 export const init = c => { U = c.ui; S = U.S; h = U.h; };
 

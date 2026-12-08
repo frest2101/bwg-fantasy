@@ -635,6 +635,10 @@ def test_bracket_warnung_bei_abweichender_paarung():
     warn = pr.bracket_warnings(known, espn, [])
     assert len(warn) == 1 and warn[0].startswith("Playoffs W15") and "3–4" in warn[0] and "3–6" in warn[0]
     assert pr.bracket_warnings(known, {16: set()}, []) == []           # Woche, die nicht feststeht: kein Vergleich
+    # Woche ohne gewertetes Spiel: Paarungen aus dem Abruf der Stand-Woche, nur Hinweis (Gegenprüfung 08.12.2026)
+    offen = pr.bracket_warnings(known, espn, [], set())
+    assert len(offen) == 1 and "noch kein Spiel gewertet" in offen[0] and "Stephan fragen" not in offen[0]
+    assert "Stephan fragen" in pr.bracket_warnings(known, espn, [], {15})[0]
 
 
 def test_playoff_games_aus_dem_spielplan():
@@ -701,6 +705,20 @@ def test_endplatz_alle_spiele_entschieden():
     extra = pairs | {17: pairs[17] | {losers}}
     dev = pr.final_places(liga_teams(), SETTINGS_PO, decided, extra)
     assert (dev["fest"], dev["draft"], dev["abweichung"]) == (None, None, [17]) and len(dev["warnungen"]) == 1
+
+
+def test_endplatz_abweichung_erst_mit_gewertetem_spiel():
+    """Die Paarungen einer Runde ohne gewertetes Spiel stammen aus dem einmaligen Abruf der Stand-Woche und können ESPNs
+    Vorgabe vor der Korrektur des Commissioners sein: nur Warnung, keine Abweichung – die Endplatz-Verteilung bleibt
+    (Gegenprüfung 08.12.2026). Erst mit gewertetem Spiel zählt die Runde. ESPN-Vorgabe erfunden (Top 6 gesamt)."""
+    vorgabe = {15: paare((3, 5), (2, 4), (7, 9), (6, 8))}             # Ligaregel: 3–4, 2–5, 7–9, 6–8
+    offen = pr.final_places(liga_teams(), SETTINGS_PO, {}, vorgabe)
+    assert (offen["fest"], offen["abweichung"]) == (None, [])
+    assert len(offen["warnungen"]) == 1 and "noch kein Spiel gewertet" in offen["warnungen"][0]
+    gewertet = {(15, p): min(p) for p in vorgabe[15]}
+    dev = pr.final_places(liga_teams(), SETTINGS_PO, gewertet, vorgabe)
+    assert (dev["fest"], dev["abweichung"]) == (None, [15])
+    assert len(dev["warnungen"]) == 1 and "Stephan fragen" in dev["warnungen"][0]
 
 
 def test_endplatz_simuliert_staerker_gewinnt():
@@ -837,6 +855,27 @@ def test_szenarien_letzte_woche_konstruiert():
     assert t[9]["niederlage"]["playoff"] == {"status": "nein"}
     win9 = t[9]["sieg"]["playoff"]
     assert win9["status"] == "offen" and win9["wege"] == [] and win9["punkte"] == [[[6, 5], [10, 7]]]
+
+
+def test_szenarien_gegen_nur_entscheidende_teams():
+    """„gegen“ nennt nur Teams, an deren PF-Vergleich das Ziel hängt (Befund Gegenprüfung 08.12.2026). Erfunden, Division 1
+    ungerade, Division 2 gerade IDs. A: Team 1 (7-6) verliert, Team 5 schlägt Team 3 – 1, 3 und 5 stehen 7-7 um den
+    dritten Platz; Team 3 (weniger PF als Team 5, verliert das Duell) zieht nur zusammen mit Team 5 vorbei und zählt nicht.
+    B: Team 3 (7-6) verliert, Team 9 schlägt Team 7 – 3, 7 und 9 stehen 7-7 um zwei Plätze; Team 9 liegt dann sicher vor
+    Team 7, Team 3 bleibt auch hinter Team 9 drin, es zählt nur der Abstand zu Team 7."""
+    a = tabelle([(1, 1, 7, 6, 2300), (3, 1, 7, 6, 1800), (5, 1, 6, 7, 1850), (7, 1, 11, 2, 2400), (9, 1, 8, 5, 2200),
+                 (2, 2, 9, 4, 2250), (4, 2, 7, 6, 2000), (6, 2, 6, 7, 1900), (8, 2, 5, 8, 1800), (10, 2, 4, 9, 1700)])
+    t = {e["team_id"]: e for e in pr.szenarien(a, spielplan([(1, 2), (5, 3), (7, 4), (9, 6), (8, 10)]), 6)["teams"]}
+    assert t[1]["niederlage"]["playoff"] == {"status": "offen", "wege": [], "punkte": [[[5, 3]]],
+                                             "gegen": [{"team_id": 5, "abstand": Decimal(450)}]}
+    # mit Sieg und Sieg von Team 9: 1 gegen 3 um Platz drei; verliert Team 9, stehen 1, 3 und 9 um zwei Plätze – beide zählen
+    assert t[1]["sieg"]["playoff"]["gegen"] == [{"team_id": 9, "abstand": Decimal(100)},
+                                                {"team_id": 3, "abstand": Decimal(500)}]
+    b = tabelle([(1, 1, 11, 2, 3000), (3, 1, 7, 6, 2550), (5, 1, 4, 9, 2300), (7, 1, 7, 6, 2500), (9, 1, 6, 7, 2600),
+                 (2, 2, 9, 4, 2800), (4, 2, 7, 6, 2600), (6, 2, 6, 7, 2500), (8, 2, 5, 8, 2400), (10, 2, 3, 10, 2200)])
+    t = {e["team_id"]: e for e in pr.szenarien(b, spielplan([(1, 2), (3, 4), (5, 6), (9, 7), (8, 10)]), 6)["teams"]}
+    assert t[3]["niederlage"]["playoff"] == {"status": "offen", "wege": [[[7, 9]]], "punkte": [[]],
+                                             "gegen": [{"team_id": 7, "abstand": Decimal(50)}]}
 
 
 def test_szenarien_gegen_zufallspunkte():

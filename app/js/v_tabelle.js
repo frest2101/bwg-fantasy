@@ -204,7 +204,7 @@ function naechsteWoche() {
       X({k: 'dv', l: 'Division %', num: 1, v: t => U.sp(t.sim?.liga?.division), f: t => U.pbar(U.sp(t.sim?.liga?.division))}),
       bed('ds', 'Division mit Sieg', 'sieg', 'division', 1), bed('dn', 'Division mit Niederlage', 'niederlage', 'division', 1),
       bed('ss', 'Seed 1 mit Sieg', 'sieg', 'seed1', 1), bed('sn', 'Seed 1 mit Niederlage', 'niederlage', 'seed1', 1)],
-    note: 'Aus denselben Läufen wie die Tabelle oben: Anteil der Läufe mit Sieg bzw. Niederlage im nächsten Spiel; Unentschieden zählen nicht.'}),
+    note: () => `Aus denselben Läufen wie die Tabelle oben: ${U.spaltenVoll() ? 'Playoff-, Divisions- und Seed-1-Anteil' : 'Playoff-Anteil'} unter den Läufen, in denen das Team sein nächstes Spiel gewinnt bzw. verliert; Unentschieden zählen nicht.`}),
     U.legend(['naechstes', 'playoff', 'div-pct', 'simulation']));
 }
 

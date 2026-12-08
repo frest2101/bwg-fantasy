@@ -323,13 +323,19 @@ def trace_bracket(seeds: list, decided: dict, weeks: list[int], division) -> tup
     return known, places if state["open"] == len(weeks) and not ties else None, ties
 
 
-def bracket_warnings(known: dict, espn_pairs: dict, ties: list) -> list[str]:
+def bracket_warnings(known: dict, espn_pairs: dict, ties: list, gespielt: set | None = None) -> list[str]:
     """Abweichungen der ESPN-Paarungen von der Ligaregel samt Annahme zur Trostrunde (je Woche, die ESPN schon angelegt
     hat) und Unentschieden laut ESPN – beides heißt: prüfen, Stephan fragen (Auftrag Session 9, Schritte 7 und 8).
-    Nur team_ids."""
+    gespielt = Wochen mit gewertetem Spiel; für eine Woche ohne (nur wenn gespielt angegeben ist) heißt die Warnung
+    „noch kein Spiel gewertet“: Die Paarungen stammen aus dem einmaligen Abruf der Stand-Woche und können ESPNs Vorgabe
+    vor der Korrektur des Commissioners sein (Gegenprüfung 08.12.2026). Nur team_ids."""
     fmt = lambda ps: ", ".join("–".join(map(str, sorted(p))) for p in sorted(ps, key=sorted))  # noqa: E731
     out = [f"Playoffs W{w}: Paarungen laut ESPN ({fmt(espn_pairs[w])}) weichen von der Ligaregel mit der Annahme zur "
-           f"Trostrunde ({fmt(rule)}) ab – Paarungen und Annahme prüfen (CLAUDE.md, Playoff-Simulation), Stephan fragen"
+           f"Trostrunde ({fmt(rule)}) ab – "
+           + ("noch kein Spiel gewertet: Stand des Abrufs der Stand-Woche, vielleicht ESPNs Vorgabe vor der Korrektur "
+              "des Commissioners; die Rechnung bleibt bei der Ligaregel, ESPN live prüfen"
+              if gespielt is not None and w not in gespielt else
+              "Paarungen und Annahme prüfen (CLAUDE.md, Playoff-Simulation), Stephan fragen")
            for w, rule in sorted(known.items()) if w in espn_pairs and espn_pairs[w] != rule]
     out += [f"Playoffs W{w}: ESPN meldet ein Unentschieden zwischen Team {a} und Team {b} – Endplatz offen, Stephan fragen"
             for w, a, b in ties]
@@ -508,7 +514,8 @@ def simulate(teams: list[dict], games: list[dict], mu: dict[int, Decimal], sigma
 
 # ---------------------------------------------------------------- Szenarien der letzten Woche (08.12.2026)
 # Bleibt von der Regular Season nur eine Periode, in der jedes Team genau einmal spielt, zählt szenarien alle Ausgänge
-# exakt ab (ohne Unentschieden): je Kombination der Sieger die möglichen Seedings „liga“ (liga_order). Die Punkte der
+# exakt ab (ohne Unentschieden): je Kombination der Sieger die möglichen Seedings „liga“ (Regel wie liga_order, eigene
+# Aufzählung in tops/tiers; test_szenarien_gegen_zufallspunkte vergleicht beide). Die Punkte der
 # Woche sind dabei frei – jede reelle Zahl, nur hat der Sieger mehr als der Verlierer; bei gleicher Bilanz entscheiden
 # die Total Points For. Ob eine Reihenfolge zu den Siegern passt, ist ein System strikter Differenz-Ungleichungen in den
 # Wochenpunkten (_loesung, Bellman–Ford). „Möglich“ heißt deshalb rechnerisch möglich, auch bei großem Rückstand –
@@ -550,8 +557,9 @@ def _orders(group: list, hw: dict):
 
 def _dnf(target: set, allowed: set, n_vars: int) -> list[tuple]:
     """Kürzeste ODER-Liste von UND-Bedingungen über n_vars Spiele (Belegung = Tupel von Bits, Bedingung = Tupel mit
-    0, 1 oder None), die jede Belegung in target abdeckt und keine außerhalb von allowed: Primimplikanten, dann exakte
-    Überdeckung mit möglichst wenigen Bedingungen und Literalen. [()]-artig: eine Bedingung nur aus None = immer."""
+    0, 1 oder None), die jede Belegung in target abdeckt und keine außerhalb von allowed: Primimplikanten, dann eine
+    kleinste Überdeckung (vollständig gesucht; Bedingungen dürfen sich überschneiden) mit möglichst wenigen Bedingungen
+    und Literalen. [()]-artig: eine Bedingung nur aus None = immer."""
     if not target:
         return []
 
@@ -596,8 +604,8 @@ def szenarien(teams: list[dict], games: list[dict], playoff_teams: int) -> dict 
     wege (nur bei offen): Bedingungen, unter denen das Ziel sicher ist; punkte: Bedingungen, unter denen die Punkte
     entscheiden (gelesen nach den wegen, „sonst“, und dürfen deren Ausgänge mit abdecken); beide als ODER-Liste von
     UND-Listen [Sieger, Verlierer] der anderen Spiele, die leere UND-Liste heißt „in jedem Fall“. gegen: Teams mit
-    gleicher Bilanz, gegen die dann die Punkte entscheiden können (für Playoffs und Division aus der eigenen Division),
-    mit abstand = PF des Teams − PF des anderen vor der Woche.
+    gleicher Bilanz, an deren PF-Vergleich mit dem Team das Ziel in einem offenen Ausgang hängt (für Playoffs und
+    Division aus der eigenen Division), mit abstand = PF des Teams − PF des anderen vor der Woche.
     """
     if not games or len({g["period"] for g in games}) != 1:
         return None
@@ -697,13 +705,21 @@ def szenarien(teams: list[dict], games: list[dict], playoff_teams: int) -> dict 
         gegen = set()
         for mask in (mk for mk, s in status.items() if s == "offen"):
             hw, base = setup(mask)
-            for x in ids:
-                if x == t or x in gegen or hw[x] != hw[t]:
+            # x zählt nur, wenn genau am PF-Vergleich mit x das Ziel hängt: Von den übrigen Teams gleicher Bilanz liegen
+            # gerade so viele vor t, wie Platz ist (frei), und beide Reihenfolgen von t und x sind dabei machbar. Ein Team,
+            # das nur zusammen mit einem anderen vorbeizieht, entscheidet nie allein (Gegenprüfung 08.12.2026).
+            bereich = [x for x in ids if ziel == "seed1" or by_id[x]["division"] == by_id[t]["division"]]
+            gleich = [x for x in bereich if x != t and hw[x] == hw[t]]
+            frei = (k - 1 if ziel == "playoff" else 0) - sum(hw[x] > hw[t] for x in bereich)
+            for x in gleich:
+                if x in gegen or frei < 0:
                     continue
-                if ziel != "seed1" and by_id[x]["division"] != by_id[t]["division"]:
-                    continue
-                if ok(base + [above(t, x)]) and ok(base + [above(x, t)]):
-                    gegen.add(x)
+                rest = [y for y in gleich if y != x]
+                for vor in itertools.combinations(rest, frei):
+                    fix = [above(y, t) for y in vor] + [above(t, y) for y in rest if y not in vor]
+                    if ok(base + fix + [above(t, x)]) and ok(base + fix + [above(x, t)]):
+                        gegen.add(x)
+                        break
         item["gegen"] = sorted(({"team_id": x, "abstand": pf[t] - pf[x]} for x in gegen),
                                key=lambda g: (g["abstand"], g["team_id"]))
         return item
@@ -794,9 +810,12 @@ def final_places(teams: list[dict], settings: dict, decided: dict, espn_pairs: d
     Schlusstabelle (W + 0,5·T, dann PF, Gleichstand nach team_id wie in simulate), Bracket nach play_bracket mit den
     entschiedenen Spielen.
 
-    abweichung = Wochen, in denen ESPN anders paart als die Ligaregel (samt Annahme zur Trostrunde) oder ein
-    Unentschieden meldet (bracket_warnings), dazu die letzte Playoff-Woche, wenn der Endplatz laut ESPN (espn_ranks)
-    von dem nach der Ligaregel abweicht. fest = team_ids in Endplatz-
+    abweichung = Wochen mit gewertetem Spiel, in denen ESPN anders paart als die Ligaregel (samt Annahme zur
+    Trostrunde), oder Wochen, in denen ESPN ein Unentschieden meldet (bracket_warnings), dazu die letzte Playoff-Woche,
+    wenn der Endplatz laut ESPN (espn_ranks) von dem nach der Ligaregel abweicht. Eine Runde ohne gewertetes Spiel zählt
+    nicht: Ihre Paarungen stammen aus dem einmaligen Abruf der Stand-Woche und können ESPNs Vorgabe vor der Korrektur
+    des Commissioners sein; kein echtes Spiel zählt dann in einer falschen Rolle, es bleibt bei der Warnung
+    (Gegenprüfung 08.12.2026). fest = team_ids in Endplatz-
     Reihenfolge 1–10, sobald alle Spiele entschieden sind und es keine Abweichung gibt (Befund Gegenprüfung 01.10.2026:
     eine Reihenfolge, die das Rechenwerk selbst als ungeprüft meldet, ist keine Tatsache), sonst None; draft = Draft-
     Reihenfolge des Folgejahrs (Pick 1 = Endplatz 10, linear, ohne Lotterie, ohne getauschte Picks) oder None;
@@ -811,8 +830,10 @@ def final_places(teams: list[dict], settings: dict, decided: dict, espn_pairs: d
     order = sorted(ids, key=lambda t: (2 * by_id[t]["w"] + by_id[t]["t"], by_id[t]["pf"]), reverse=True)
     liga, _ = liga_order(order, division, playoff_teams)
     known, places, ties = trace_bracket(liga, decided, weeks, division)
-    warnungen = bracket_warnings(known, espn_pairs, ties)
-    abweichung = {w for w, rule in known.items() if w in espn_pairs and espn_pairs[w] != rule} | {w for w, _, _ in ties}
+    gespielt = {w for w, _ in decided}
+    warnungen = bracket_warnings(known, espn_pairs, ties, gespielt)
+    abweichung = ({w for w, rule in known.items() if w in gespielt and w in espn_pairs and espn_pairs[w] != rule}
+                  | {w for w, _, _ in ties})
     bestaetigt = None
     if places and espn_rank:
         bestaetigt = all(espn_rank.get(t) == place for place, t in enumerate(places, start=1))
@@ -880,8 +901,8 @@ def compute_power_ranking(ssn: rawdata.Season, weeks: list[int], team_weeks: lis
     seed = ssn.season * 100 + stand.through
     decided, espn_pairs = playoff_games(stand.schedule(), settings)
     endplatz = final_places(teams, settings, decided, espn_pairs, espn_ranks(ssn.teams())) if not games else None
-    # Weicht ESPN von der Ligaregel (samt Annahme zur Trostrunde) ab, zählten echte Spiele in falschen Rollen: Endplatz-
-    # Verteilung aussetzen, bis Regel oder Annahme geklärt sind (Befund Gegenprüfung 01.10.2026)
+    # Weicht ESPN in einer gewerteten Runde von der Ligaregel (samt Annahme zur Trostrunde) ab, zählten echte Spiele in
+    # falschen Rollen: Endplatz-Verteilung aussetzen, bis Regel oder Annahme geklärt sind (Befund Gegenprüfung 01.10.2026)
     bracket = None if endplatz and endplatz["abweichung"] else {"weeks": playoff_weeks(settings), "entschieden": decided}
     dev = p_dev or {}
     spiele = [{"id": g["id"], "week": g["weeks"][0], "home": g["home"], "away": g["away"],

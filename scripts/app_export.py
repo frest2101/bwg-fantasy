@@ -340,7 +340,8 @@ def build_keeper(result: dict) -> dict | None:
         liga["altersprofil"] = liga["altersprofil"] | {
             "positionen": {pos(p): v for p, v in liga["altersprofil"]["positionen"].items()}}
     # Draft des Folgejahrs (Stufe 4): feste Reihenfolge erst, wenn alle Playoff-Spiele entschieden sind und ESPN nicht von
-    # der Annahme abweicht; abweichung = Wochen mit Abweichung (dann auch keine Endplatz-Verteilung in teams.json)
+    # der Liga-Regel samt Annahme zur Trostrunde abweicht; abweichung = Wochen mit Abweichung (dann auch keine Endplatz-
+    # Verteilung in teams.json)
     endplatz = (result.get("power_ranking") or {}).get("endplatz") or {}
     draft_next = {"saison": result["season"] + 1, "reihenfolge": endplatz.get("draft"), "endplatz": endplatz.get("fest"),
                   "abweichung": endplatz.get("abweichung") or [], "espn_bestaetigt": endplatz.get("espn_bestaetigt")}
