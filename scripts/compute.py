@@ -512,7 +512,9 @@ def main(argv: list[str] | None = None) -> int:
         if ef.to_points(r["abweichung"]) != 0:   # Prüfpunkt 1; nach einer übernommenen Stat-Korrektur weiter 0
             ef.warn(f"W{r['week']} Team {r['team_id']}: Starter-Summe weicht von PF ab ({ef.to_points(r['abweichung'])})")
     for warning in season_data["matchup"]["warnungen"]:
-        print(f"Warnung: Positions-Matchup {warning}", file=sys.stderr)
+        # als Hinweis am Lauf (in der Action ::warning::): als schlichte Logzeile stand die Scoring-Warnung
+        # von Oktober bis Dezember 2026 unbemerkt in jedem Lauf
+        ef.warn(f"Positions-Matchup {warning}")
     for warning in (season_data["keeper"] or {}).get("warnungen", []):
         print(f"Warnung: Keeper-Bilanz {warning}", file=sys.stderr)
     for warning in (season_data["power_ranking"].get("endplatz") or {}).get("warnungen", []):

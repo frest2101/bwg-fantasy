@@ -58,15 +58,40 @@ def test_z26_gleich_espn():
 
 # ---------------------------------------------------------------- 2. echte Daten nach W3
 
+SCORING_WARNUNG = "Liga-Scoring geändert – basis/positionen_2025.json löschen, der Wochenabruf holt sie neu"
+
+
 def test_echte_daten_ohne_warnung(w3):
-    """Ohne basis/positionen_2025.json rechnet das Modul mit r25 = 1,00 (Ligamittel); mit Auszug aus dem Vorjahr."""
+    """Ohne basis/positionen_2025.json rechnet das Modul mit r25 = 1,00 (Ligamittel); mit Auszug aus dem Vorjahr.
+
+    Die Scoring-Warnung lässt der Test durch: Sie ist ein Hinweis am Lauf (compute.py über ef.warn), und eine
+    Scoring-Änderung der Liga darf die App-Daten nicht anhalten (die Actions committen sie nur bei grünen Tests).
+    Fällig ist sie nach dem Scoring der jüngsten Woche, nicht nach dem von W3
+    (test_echte_daten_scoring_aenderung_stat_105, test_attrappe_scoring_der_juengsten_woche).
+    """
     expect = "basis" if FILES["prior_positions"].exists() else "ligamittel"
-    assert w3["warnungen"] == [] and w3["vorjahr_quelle"] == expect
+    assert [w for w in w3["warnungen"] if w != SCORING_WARNUNG] == [] and w3["vorjahr_quelle"] == expect
     assert w3["positionen"] == ["QB", "RB", "WR", "TE", "K"] and w3["through_week"] == 3
     assert w3["wochen"] == {"n1": 4, "naechste3": [4, 5, 6], "rest": list(range(4, 15)), "sos_po": [15, 16, 17]}
     if expect == "ligamittel":
         assert all(v["2025"] is None for v in w3["ligaschnitt"].values())
         assert all(p["r25"] == ONE and p["z25"] is p["n25"] is None for d in w3["defenses"] for p in d["pos"].values())
+
+
+def test_echte_daten_scoring_aenderung_stat_105():
+    """Scoring-Änderung zwischen W5 und W6 (Befund 08.12.2026, feste Dienstags-Dateien): Stat 105 = Summe der Return-TDs
+    (93, 101–104), die ESPN auch Offensivspielern gutschreibt, zählte bis W5 6 Punkte (D/ST 0) – ein Return-TD eines RB
+    oder WR brachte 12 statt 6 – und ab W6 0. latest_settings liefert das Scoring der jüngsten Woche, settings das der
+    Stand-Woche."""
+    if not (ef.week_dir(2026, 6) / "mSettings.json").exists():
+        pytest.skip("mSettings W6 fehlt noch (holt der Wochenabruf)")
+    t5, t6 = (ef.scoring_table(rawdata.Season(2026, w).settings()) for w in (5, 6))
+    assert {s for s in set(t5) | set(t6) if t5.get(s) != t6.get(s)} == {105}
+    assert t5[105] == (Decimal(6), {"16": ZERO}) and t6[105] == (ZERO, {"16": ZERO})
+    ssn = rawdata.Season(2026, 3)
+    newest = max(w for w in ef.local_weeks(2026) if (ef.week_dir(2026, w) / "mSettings.json").exists())
+    assert ssn.latest_settings() == ef.load_json(ef.week_dir(2026, newest) / "mSettings.json")["settings"]
+    assert ef.scoring_table(ssn.settings())[105] == t5[105]   # die Stand-Woche behält ihr eigenes mSettings
 
 
 def test_echte_daten_struktur(w3):
@@ -181,11 +206,12 @@ class FakeSeason:
 
     season = 2026
 
-    def __init__(self, through: int = 3, prior: bool = False, scoring=None):
+    def __init__(self, through: int = 3, prior: bool = False, scoring=None, latest=None):
         self.through = through
         self._nfl = fake_schedule(18, byes={(2, 2, 3), (7, 1, 3)})
         self._prior_nfl = fake_schedule(3) if prior else None
         self._prior = fake_extract(self._prior_nfl, scoring) if prior else None
+        self._latest = latest   # mSettings der jüngsten gespeicherten Woche, sonst wie die Stand-Woche
 
     def nfl(self):
         return self._nfl
@@ -198,6 +224,9 @@ class FakeSeason:
 
     def settings(self):
         return SETTINGS
+
+    def latest_settings(self):
+        return self._latest or SETTINGS
 
     def pool(self, week):
         return fake_pool(week) if week <= self.through else None
@@ -296,9 +325,21 @@ def test_attrappe_mit_vorjahr():
 def test_attrappe_scoring_warnung():
     """Weicht das Scoring des Auszugs von mSettings ab, warnt das Modul und rechnet weiter."""
     result = run(prior=True, scoring={"3": 0.05, "53": 1.0})
-    assert result["warnungen"][1] == "Liga-Scoring geändert – basis/positionen_2025.json löschen, der Wochenabruf holt sie neu"
+    assert result["warnungen"][1] == SCORING_WARNUNG
     assert result["vorjahr_quelle"] == "basis" and pos_of(result, "QB")["DDD"]["r25"] == Decimal("1.6")
     assert not any("Scoring" in w for w in run(prior=True, scoring={"3": 0.040, "53": 1})["warnungen"])
+
+
+def test_attrappe_scoring_der_juengsten_woche():
+    """Maßstab ist das Scoring der jüngsten gespeicherten Woche, nicht das der Stand-Woche (Befund Stat 105,
+    08.12.2026): ESPN rechnet nach einer Änderung auch gespielte Wochen neu, mSettings der Stand-Woche bleibt alt."""
+    neu = {**SETTINGS, "scoringSettings": {"scoringItems": [{"statId": 3, "points": 0.04},
+                                                             {"statId": 53, "points": 0.0}]}}
+    # Auszug mit dem neuen Scoring, Stand-Woche noch mit dem alten: keine Warnung
+    assert SCORING_WARNUNG not in run(prior=True, scoring={"3": 0.04, "53": 0.0}, latest=neu)["warnungen"]
+    # Auszug mit dem alten Scoring, die jüngste Woche schon mit dem neuen: Warnung, auch für einen alten Stand
+    assert SCORING_WARNUNG in run(prior=True, latest=neu)["warnungen"]
+    assert SCORING_WARNUNG in run(1, prior=True, latest=neu)["warnungen"]
 
 
 def test_attrappe_wochen_und_bye(fake3):

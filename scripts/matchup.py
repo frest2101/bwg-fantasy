@@ -10,7 +10,10 @@ dieselbe Formel wie die D/ST-Faktoren (dst.py), nur je Defense und Position (QB,
 - Ligaschnitt LS_P = Ø der Z über alle Defenses mit mindestens einem Spiel; r = Z/LS_P.
 - F = (n·r26 + 5·r25 + 5·1,00)/(n + 10), n = Spiele der Defense in der laufenden Saison; Rang 1 = höchstes F.
 - Vorjahr aus basis/positionen_<vorjahr>.json (Summen je Team, Position und Woche im Liga-Scoring aus den Rohstats,
-  espn_fetch.positions_extract); fehlt der Auszug, gilt r25 = 1,00 (Ligamittel) für alle Defenses.
+  espn_fetch.positions_extract); fehlt der Auszug, gilt r25 = 1,00 (Ligamittel) für alle Defenses. Weicht sein Scoring
+  vom Liga-Scoring der jüngsten gespeicherten Woche ab (rawdata.Season.latest_settings – ESPN rechnet nach einer
+  Scoring-Änderung auch gespielte Wochen neu), warnt das Modul und rechnet weiter (Datei löschen, der Wochenabruf holt
+  sie neu; Befund Stat 105, 08.12.2026).
 F > 1 heißt: Gegen diese Defense holen Spieler der Position mehr Punkte als im Schnitt (gutes Matchup für den
 Spieler). Position gegen Defense, kein Einzelduell. ESPNs positionalRatings dienen nur als Test (Vorwochenstand).
 D/ST bleibt im D/ST-Modul; player_mu nimmt für D/ST dessen Faktoren. Keine Zwischenstände: jeder Lauf rechnet neu.
@@ -89,7 +92,8 @@ def pool_games(pools: dict[int, list], nfl: dict[int, rawdata.NflTeam]) -> tuple
 
 def scoring_points(settings: dict) -> dict[str, Decimal]:
     """statId (Text) → Punkte des Liga-Scorings ohne Overrides (espn_fetch.scoring_table), für den Abgleich mit dem
-    Auszug des Vorjahrs."""
+    Auszug des Vorjahrs. Der Auszug speichert nur diese Grundpunkte, Overrides vergleicht der Abgleich deshalb nicht;
+    es gibt sie bisher nur für den D/ST-Slot, und der Auszug rechnet QB bis K."""
     return {str(stat): points for stat, (points, _) in ef.scoring_table(settings).items()}
 
 
@@ -102,7 +106,8 @@ def compute_matchup(ssn: rawdata.Season, weeks: list[int], ab_woche: int | None 
     Stufe 4), Standard N; Z, F und Rang bleiben beim Stand nach N. Nach W17 gibt es kein N+1 mehr (n1 None).
 
     Vorwoche von W1 ist der Stand vor der Saison (n = 0 für alle). Zahlen als ungerundete Decimal; beim Export mit
-    zahlen.rounded(…, precision=PRECISION) runden. Warnungen (Liste „warnungen“) gibt compute.py auf stderr aus.
+    zahlen.rounded(…, precision=PRECISION) runden. Warnungen (Liste „warnungen“) gibt compute.py über
+    espn_fetch.warn aus (in der Action als Hinweis am Lauf).
     """
     through = weeks[-1]
     if list(weeks) != list(range(1, through + 1)):
@@ -121,7 +126,9 @@ def compute_matchup(ssn: rawdata.Season, weeks: list[int], ab_woche: int | None 
         source = "basis"
         games25, found = prior_games(extract, prior_nfl)
         warnings += found
-        if {k: dec(v) for k, v in extract.get("scoring", {}).items()} != scoring_points(ssn.settings()):
+        # gegen das Scoring laut jüngstem Wochenabruf, nicht das der Stand-Woche: Auch ein --through-Stand rechnet
+        # mit den Stat-Korrekturen dieses Abrufs, und mSettings von W1–W5 trägt noch das alte Scoring von Stat 105
+        if {k: dec(v) for k, v in extract.get("scoring", {}).items()} != scoring_points(ssn.latest_settings()):
             warnings.append(f"Liga-Scoring geändert – basis/positionen_{ssn.season - 1}.json löschen, "
                             f"der Wochenabruf holt sie neu")
     else:
