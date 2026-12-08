@@ -700,7 +700,8 @@ def test_endplatz_alle_spiele_entschieden():
     assert (off["fest"], off["draft"], off["abweichung"], off["espn_bestaetigt"]) == (None, None, [17], False)
     assert any("rankFinal" in w for w in off["warnungen"])
     # ESPN führt in W17 ein weiteres Spiel der beiden W15-Verlierer (Spiel um Platz 5 erst in W17?): Abweichung von der
-    # Annahme – keine feste Reihenfolge, obwohl jedes angenommene Spiel entschieden ist (Befund Gegenprüfung 01.10.2026)
+    # Liga-Regel (Platz 5 in W16 nach Stephans Angabe) – keine feste Reihenfolge, obwohl jedes erwartete Spiel
+    # entschieden ist (Befund Gegenprüfung 01.10.2026)
     losers = next(p for (w, p), win in decided.items() if w == 16 and not ({LIGA_SEEDS[0], LIGA_SEEDS[1]} & p))
     extra = pairs | {17: pairs[17] | {losers}}
     dev = pr.final_places(liga_teams(), SETTINGS_PO, decided, extra)

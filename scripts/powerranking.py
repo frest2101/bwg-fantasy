@@ -9,9 +9,10 @@ Beschluss Stephan 28.09.2026 (docs/auftraege/session4_vorbereitung.md §2) mit d
   „espn“ (W + 0,5·T, dann PF) oder „liga“ (Regelwerk 2026 v3.7 §8: Top 3 je Division, Seeds nach dem Platz in der
   Division – 1–2 die Divisionssieger, 3/4 die Zweiten, 5/6 die Dritten, jeweils nach Bilanz, dann PF).
 - Endplatz (Stufe 4, Session 9): das Feld „liga“ spielt W15–17 aus (play_bracket: Ligaregel §8 mit Runde 1 über Kreuz
-  und Neusetzen in Runde 2, Trostrunde als Annahme zur ESPN-Mechanik), gespielte Playoff-Spiele zählen wie ESPN sie
-  meldet; daraus Endplatz-Verteilung und Draft-Position des Folgejahrs (umgekehrte Endplatzierung, linear, ohne
-  Lotterie), nach W17 die feste Reihenfolge (final_places).
+  und Neusetzen in Runde 2, Spiele um Platz 5 und 3 nach Stephans Angabe vom 08.12.2026 – nicht in §8 –, Trostrunde
+  als Annahme zur ESPN-Mechanik), gespielte Playoff-Spiele zählen wie ESPN sie meldet; daraus Endplatz-Verteilung und
+  Draft-Position des Folgejahrs (umgekehrte Endplatzierung, linear, ohne Lotterie), nach W17 die feste Reihenfolge
+  (final_places).
 - Szenarien (08.12.2026): Bleibt nur noch eine Woche der Regular Season, zählt szenarien alle Ausgänge exakt ab –
   je Team und eigenem Ergebnis, ob Playoffs, Divisionssieg (Bye) und Seed 1 sicher, unmöglich oder offen sind, und
   wovon es abhängt (andere Spiele, bei gleicher Bilanz die Punkte).
@@ -210,7 +211,7 @@ def bye_count(playoff_teams: int) -> int:
 # Regular Season, 2 = der andere Divisionssieger (beide Freilos in der ersten Runde), 3/4 = besserer/schlechterer
 # Divisionszweiter, 5/6 = besserer/schlechterer Divisionsdritter (liga_order). Runde 1 (W15) über Kreuz: Zweiter der
 # einen Division gegen den Dritten der anderen. Runde 2 (W16) neu gesetzt: Seed 1 gegen den schlechtesten verbliebenen
-# Seed, Seed 2 gegen den anderen Sieger. W17: Finale. Die Platzierungsspiele nennt §8 nicht, sie gelten nach Stephans
+# Seed, Seed 2 gegen den anderen Sieger. W17: Finale. §8 nennt die Platzierungsspiele nicht; sie gelten nach Stephans
 # Angabe (08.12.2026): in W16 die Verlierer der Runde 1 um Platz 5, in W17 die Verlierer der Runde 2 um Platz 3.
 # Annahme zur ESPN-Mechanik bleiben die Trostrunde der vier übrigen (Seeds 7–10 nach Stand) als Leiter (nach jeder
 # Runde: Sieger 7–8 auf Platz 7, Sieger 9–10 auf 8, Verlierer 7–8 auf 9, Verlierer 9–10 auf 10) und der Gleichstand
