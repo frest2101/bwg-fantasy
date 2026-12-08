@@ -1,46 +1,46 @@
 {
  "season": 2026,
- "through_week": 12,
+ "through_week": 13,
  "active_profile": "Standard",
  "active_norm": "z",
- "sigma": 34.47,
+ "sigma": 33.92,
  "ligafaktor": 0.98,
  "teams": [
   {
    "team_id": 1,
    "name": "Asse's Cowboys",
    "division": 1,
-   "games": 12,
-   "w": 10,
+   "games": 13,
+   "w": 11,
    "l": 2,
    "t": 0,
-   "pf": 2801.08,
-   "pa": 2422.48,
-   "pf_per_game": 233.42,
-   "win_pct": 83.33,
-   "allplay_w": 79,
+   "pf": 3058.83,
+   "pa": 2576.17,
+   "pf_per_game": 235.29,
+   "win_pct": 84.62,
+   "allplay_w": 88,
    "allplay_l": 29,
    "allplay_t": 0,
-   "allplay_pct": 73.15,
-   "median_w": 10,
+   "allplay_pct": 75.21,
+   "median_w": 11,
    "median_l": 2,
-   "matchup_glueck": -0.03,
-   "spielplan_pkt": 34.37,
-   "optimal": 3157.7,
-   "verschenkt": 356.62,
-   "efficiency": 88.71,
-   "kader_potenzial": 263.14,
-   "kader_projektion": 215.95,
-   "bench": 917.29,
+   "matchup_glueck": -0.04,
+   "spielplan_pkt": 80.4,
+   "optimal": 3441.05,
+   "verschenkt": 382.22,
+   "efficiency": 88.89,
+   "kader_potenzial": 264.7,
+   "kader_projektion": 206.2,
+   "bench": 1016.72,
    "floor": 182.47,
-   "form": 242.3,
-   "form_delta": 8.88,
-   "form_band": 17.23,
-   "streak": "W4",
-   "projection": 2771.03,
-   "projektions_delta": 30.05,
-   "waiver_prio": 7,
-   "moves": 22,
+   "form": 247.58,
+   "form_delta": 12.28,
+   "form_band": 17.18,
+   "streak": "W5",
+   "projection": 2996.78,
+   "projektions_delta": 62.05,
+   "waiver_prio": 6,
+   "moves": 23,
    "kader_quelle": "projektion",
    "rang": 1,
    "rang_division": 1,
@@ -49,8 +49,8 @@
      "pf": 100.0,
      "allplay": 100.0,
      "win": 100.0,
-     "coaching": 85.75,
-     "kader": 97.09,
+     "coaching": 82.05,
+     "kader": 51.0,
      "floor": 100.0,
      "form": 100.0
     },
@@ -59,35 +59,35 @@
      "allplay": 10,
      "win": 10,
      "coaching": 7,
-     "kader": 9,
+     "kader": 4,
      "floor": 10,
      "form": 10
     },
     "z": {
-     "pf": 2.413,
-     "allplay": 2.156,
-     "win": 2.582,
-     "coaching": 0.685,
-     "kader": 1.479,
+     "pf": 2.535,
+     "allplay": 2.218,
+     "win": 2.577,
+     "coaching": 0.736,
+     "kader": -0.069,
      "floor": 1.313,
-     "form": 1.296
+     "form": 2.219
     }
    },
    "score": {
     "Standard": {
-     "minmax": 97.85,
-     "rank": 9.45,
-     "z": 1.833
+     "minmax": 85.95,
+     "rank": 8.2,
+     "z": 1.503
     },
     "Verdienst": {
-     "minmax": 95.72,
+     "minmax": 94.61,
      "rank": 9.1,
-     "z": 1.682
+     "z": 1.737
     },
     "Form": {
-     "minmax": 98.28,
-     "rank": 9.6,
-     "z": 1.692
+     "minmax": 93.3,
+     "rank": 9.1,
+     "z": 1.905
     }
    },
    "rang_score": 1
@@ -96,170 +96,256 @@
    "team_id": 2,
    "name": "Hugh Jass",
    "division": 2,
-   "games": 12,
-   "w": 7,
+   "games": 13,
+   "w": 8,
    "l": 5,
    "t": 0,
-   "pf": 2551.81,
-   "pa": 2441.18,
-   "pf_per_game": 212.65,
-   "win_pct": 58.33,
-   "allplay_w": 62,
-   "allplay_l": 46,
+   "pf": 2768.62,
+   "pa": 2627.57,
+   "pf_per_game": 212.97,
+   "win_pct": 61.54,
+   "allplay_w": 69,
+   "allplay_l": 48,
    "allplay_t": 0,
-   "allplay_pct": 57.41,
-   "median_w": 8,
+   "allplay_pct": 58.97,
+   "median_w": 9,
    "median_l": 4,
    "matchup_glueck": -0.08,
-   "spielplan_pkt": 15.67,
-   "optimal": 2846.97,
-   "verschenkt": 295.16,
-   "efficiency": 89.63,
-   "kader_potenzial": 237.25,
-   "kader_projektion": 195.95,
-   "bench": 905.55,
+   "spielplan_pkt": 29.0,
+   "optimal": 3111.78,
+   "verschenkt": 343.16,
+   "efficiency": 88.97,
+   "kader_potenzial": 239.37,
+   "kader_projektion": 216.2,
+   "bench": 1002.4,
    "floor": 179.73,
-   "form": 209.65,
-   "form_delta": -3.0,
-   "form_band": 17.23,
-   "streak": "L1",
-   "projection": 2555.33,
-   "projektions_delta": -3.52,
-   "waiver_prio": 9,
-   "moves": 31,
+   "form": 205.79,
+   "form_delta": -7.18,
+   "form_band": 17.18,
+   "streak": "W1",
+   "projection": 2738.53,
+   "projektions_delta": 30.09,
+   "waiver_prio": 7,
+   "moves": 34,
    "kader_quelle": "projektion",
    "rang": 2,
    "rang_division": 1,
    "norm": {
     "minmax": {
-     "pf": 46.89,
-     "allplay": 58.54,
+     "pf": 46.45,
+     "allplay": 59.57,
      "win": 50.0,
-     "coaching": 95.28,
-     "kader": 19.06,
+     "coaching": 82.92,
+     "kader": 100.0,
      "floor": 95.69,
-     "form": 49.63
+     "form": 36.9
     },
     "rank": {
-     "pf": 8,
-     "allplay": 8,
+     "pf": 9,
+     "allplay": 9,
      "win": 9,
      "coaching": 8,
-     "kader": 5,
+     "kader": 10,
      "floor": 9,
-     "form": 5
+     "form": 7
     },
     "z": {
-     "pf": 0.666,
-     "allplay": 0.69,
-     "win": 0.645,
-     "coaching": 0.975,
-     "kader": -0.667,
+     "pf": 0.706,
+     "allplay": 0.79,
+     "win": 0.859,
+     "coaching": 0.763,
+     "kader": 1.34,
      "floor": 1.19,
-     "form": -0.099
+     "form": 0.061
     }
    },
    "score": {
     "Standard": {
-     "minmax": 52.56,
-     "rank": 7.35,
-     "z": 0.422
+     "minmax": 71.69,
+     "rank": 9.15,
+     "z": 0.939
     },
     "Verdienst": {
-     "minmax": 71.95,
-     "rank": 8.25,
-     "z": 0.841
+     "minmax": 68.41,
+     "rank": 8.7,
+     "z": 0.832
     },
     "Form": {
-     "minmax": 52.82,
-     "rank": 6.65,
-     "z": 0.302
+     "minmax": 55.39,
+     "rank": 8.3,
+     "z": 0.57
     }
    },
    "rang_score": 2
   },
   {
-   "team_id": 6,
-   "name": "SaschaM",
-   "division": 2,
-   "games": 12,
-   "w": 6,
+   "team_id": 5,
+   "name": "TeamTy",
+   "division": 1,
+   "games": 13,
+   "w": 7,
    "l": 6,
    "t": 0,
-   "pf": 2592.6,
-   "pa": 2422.1,
-   "pf_per_game": 216.05,
-   "win_pct": 50.0,
-   "allplay_w": 64,
-   "allplay_l": 44,
+   "pf": 2563.47,
+   "pa": 2660.5,
+   "pf_per_game": 197.19,
+   "win_pct": 53.85,
+   "allplay_w": 61,
+   "allplay_l": 56,
    "allplay_t": 0,
-   "allplay_pct": 59.26,
-   "median_w": 8,
-   "median_l": 4,
-   "matchup_glueck": -0.99,
-   "spielplan_pkt": 34.75,
-   "optimal": 2877.76,
-   "verschenkt": 285.16,
-   "efficiency": 90.09,
-   "kader_potenzial": 239.81,
-   "kader_projektion": 200.16,
-   "bench": 721.24,
-   "floor": 122.63,
-   "form": 238.34,
-   "form_delta": 22.29,
-   "form_band": 17.23,
+   "allplay_pct": 52.14,
+   "median_w": 6,
+   "median_l": 7,
+   "matchup_glueck": 1.0,
+   "spielplan_pkt": -3.93,
+   "optimal": 2974.43,
+   "verschenkt": 410.96,
+   "efficiency": 86.18,
+   "kader_potenzial": 228.8,
+   "kader_projektion": 210.36,
+   "bench": 935.75,
+   "floor": 137.03,
+   "form": 209.55,
+   "form_delta": 12.36,
+   "form_band": 17.18,
    "streak": "W1",
-   "projection": 2488.35,
-   "projektions_delta": 104.25,
-   "waiver_prio": 1,
-   "moves": 0,
+   "projection": 2656.99,
+   "projektions_delta": -93.52,
+   "waiver_prio": 5,
+   "moves": 6,
    "kader_quelle": "projektion",
    "rang": 3,
    "rang_division": 2,
    "norm": {
     "minmax": {
-     "pf": 55.58,
-     "allplay": 63.41,
+     "pf": 8.6,
+     "allplay": 42.55,
      "win": 33.33,
-     "coaching": 100.0,
-     "kader": 35.5,
-     "floor": 5.97,
-     "form": 93.88
+     "coaching": 52.49,
+     "kader": 71.41,
+     "floor": 28.6,
+     "form": 42.57
     },
     "rank": {
-     "pf": 9,
-     "allplay": 9,
+     "pf": 4,
+     "allplay": 7,
      "win": 8,
-     "coaching": 10,
-     "kader": 6,
-     "floor": 2,
-     "form": 9
+     "coaching": 5,
+     "kader": 5,
+     "floor": 4,
+     "form": 8
     },
     "z": {
-     "pf": 0.951,
-     "allplay": 0.863,
-     "win": 0.0,
-     "coaching": 1.119,
-     "kader": -0.215,
-     "floor": -1.387,
-     "form": 1.126
+     "pf": -0.587,
+     "allplay": 0.188,
+     "win": 0.286,
+     "coaching": -0.161,
+     "kader": 0.518,
+     "floor": -0.737,
+     "form": 0.255
     }
    },
    "score": {
     "Standard": {
-     "minmax": 52.0,
-     "rank": 7.65,
-     "z": 0.421
+     "minmax": 39.18,
+     "rank": 5.1,
+     "z": -0.089
     },
     "Verdienst": {
-     "minmax": 61.2,
-     "rank": 8.15,
-     "z": 0.534
+     "minmax": 35.73,
+     "rank": 5.45,
+     "z": -0.201
     },
     "Form": {
-     "minmax": 73.38,
-     "rank": 8.8,
-     "z": 0.891
+     "minmax": 39.65,
+     "rank": 6.35,
+     "z": 0.054
+    }
+   },
+   "rang_score": 5
+  },
+  {
+   "team_id": 6,
+   "name": "SaschaM",
+   "division": 2,
+   "games": 13,
+   "w": 6,
+   "l": 7,
+   "t": 0,
+   "pf": 2762.88,
+   "pa": 2637.18,
+   "pf_per_game": 212.53,
+   "win_pct": 46.15,
+   "allplay_w": 65,
+   "allplay_l": 52,
+   "allplay_t": 0,
+   "allplay_pct": 55.56,
+   "median_w": 8,
+   "median_l": 5,
+   "matchup_glueck": -1.0,
+   "spielplan_pkt": 19.39,
+   "optimal": 3051.64,
+   "verschenkt": 288.76,
+   "efficiency": 90.54,
+   "kader_potenzial": 234.74,
+   "kader_projektion": 210.55,
+   "bench": 729.14,
+   "floor": 122.63,
+   "form": 227.43,
+   "form_delta": 14.9,
+   "form_band": 17.18,
+   "streak": "L1",
+   "projection": 2686.59,
+   "projektions_delta": 76.29,
+   "waiver_prio": 1,
+   "moves": 0,
+   "kader_quelle": "projektion",
+   "rang": 4,
+   "rang_division": 2,
+   "norm": {
+    "minmax": {
+     "pf": 45.39,
+     "allplay": 51.06,
+     "win": 16.67,
+     "coaching": 100.0,
+     "kader": 72.34,
+     "floor": 5.97,
+     "form": 69.58
+    },
+    "rank": {
+     "pf": 8,
+     "allplay": 8,
+     "win": 7,
+     "coaching": 10,
+     "kader": 7,
+     "floor": 2,
+     "form": 9
+    },
+    "z": {
+     "pf": 0.67,
+     "allplay": 0.489,
+     "win": -0.286,
+     "coaching": 1.281,
+     "kader": 0.545,
+     "floor": -1.387,
+     "form": 1.178
+    }
+   },
+   "score": {
+    "Standard": {
+     "minmax": 55.06,
+     "rank": 7.35,
+     "z": 0.449
+    },
+    "Verdienst": {
+     "minmax": 54.41,
+     "rank": 7.6,
+     "z": 0.404
+    },
+    "Form": {
+     "minmax": 63.43,
+     "rank": 8.45,
+     "z": 0.851
     }
    },
    "rang_score": 3
@@ -268,603 +354,517 @@
    "team_id": 4,
    "name": "cool runnings",
    "division": 2,
-   "games": 12,
+   "games": 13,
    "w": 6,
-   "l": 6,
+   "l": 7,
    "t": 0,
-   "pf": 2454.48,
-   "pa": 2559.88,
-   "pf_per_game": 204.54,
-   "win_pct": 50.0,
-   "allplay_w": 57,
-   "allplay_l": 51,
+   "pf": 2640.87,
+   "pa": 2776.69,
+   "pf_per_game": 203.14,
+   "win_pct": 46.15,
+   "allplay_w": 61,
+   "allplay_l": 56,
    "allplay_t": 0,
-   "allplay_pct": 52.78,
+   "allplay_pct": 52.14,
    "median_w": 5,
-   "median_l": 7,
-   "matchup_glueck": 0.41,
-   "spielplan_pkt": -103.03,
-   "optimal": 2945.91,
-   "verschenkt": 491.43,
-   "efficiency": 83.32,
-   "kader_potenzial": 245.49,
-   "kader_projektion": 194.34,
-   "bench": 1259.63,
+   "median_l": 8,
+   "matchup_glueck": 0.43,
+   "spielplan_pkt": -120.12,
+   "optimal": 3167.91,
+   "verschenkt": 527.04,
+   "efficiency": 83.36,
+   "kader_potenzial": 243.69,
+   "kader_projektion": 195.98,
+   "bench": 1344.95,
    "floor": 168.88,
-   "form": 227.67,
-   "form_delta": 23.13,
-   "form_band": 17.23,
-   "streak": "L1",
-   "projection": 2450.61,
-   "projektions_delta": 3.87,
-   "waiver_prio": 8,
-   "moves": 17,
+   "form": 205.43,
+   "form_delta": 2.29,
+   "form_band": 17.18,
+   "streak": "L2",
+   "projection": 2634.8,
+   "projektions_delta": 6.07,
+   "waiver_prio": 9,
+   "moves": 20,
    "kader_quelle": "projektion",
-   "rang": 4,
+   "rang": 5,
    "rang_division": 3,
    "norm": {
     "minmax": {
-     "pf": 26.15,
-     "allplay": 46.34,
-     "win": 33.33,
-     "coaching": 30.28,
-     "kader": 12.76,
+     "pf": 22.88,
+     "allplay": 42.55,
+     "win": 16.67,
+     "coaching": 21.71,
+     "kader": 1.0,
      "floor": 78.65,
-     "form": 77.43
+     "form": 36.35
     },
     "rank": {
      "pf": 7,
      "allplay": 7,
-     "win": 8,
+     "win": 7,
      "coaching": 2,
-     "kader": 3,
+     "kader": 2,
      "floor": 7,
-     "form": 7
+     "form": 6
     },
     "z": {
-     "pf": -0.017,
-     "allplay": 0.259,
-     "win": 0.0,
-     "coaching": -1.003,
-     "kader": -0.84,
+     "pf": -0.099,
+     "allplay": 0.188,
+     "win": -0.286,
+     "coaching": -1.095,
+     "kader": -1.506,
      "floor": 0.7,
-     "form": 0.67
+     "form": 0.042
     }
    },
    "score": {
     "Standard": {
-     "minmax": 33.51,
-     "rank": 5.5,
-     "z": -0.181
-    },
-    "Verdienst": {
-     "minmax": 41.03,
-     "rank": 5.6,
-     "z": -0.134
-    },
-    "Form": {
-     "minmax": 48.22,
-     "rank": 6.1,
-     "z": 0.112
-    }
-   },
-   "rang_score": 6
-  },
-  {
-   "team_id": 7,
-   "name": "Rotzleffe",
-   "division": 1,
-   "games": 12,
-   "w": 6,
-   "l": 6,
-   "t": 0,
-   "pf": 2375.93,
-   "pa": 2430.05,
-   "pf_per_game": 197.99,
-   "win_pct": 50.0,
-   "allplay_w": 46,
-   "allplay_l": 62,
-   "allplay_t": 0,
-   "allplay_pct": 42.59,
-   "median_w": 5,
-   "median_l": 7,
-   "matchup_glueck": 0.65,
-   "spielplan_pkt": 26.8,
-   "optimal": 2840.21,
-   "verschenkt": 464.28,
-   "efficiency": 83.65,
-   "kader_potenzial": 236.68,
-   "kader_projektion": 191.07,
-   "bench": 1096.48,
-   "floor": 163.59,
-   "form": 195.82,
-   "form_delta": -2.17,
-   "form_band": 17.23,
-   "streak": "L2",
-   "projection": 2494.48,
-   "projektions_delta": -118.55,
-   "waiver_prio": 3,
-   "moves": 6,
-   "kader_quelle": "projektion",
-   "rang": 5,
-   "rang_division": 2,
-   "norm": {
-    "minmax": {
-     "pf": 9.42,
-     "allplay": 19.51,
-     "win": 33.33,
-     "coaching": 33.73,
-     "kader": 0.0,
-     "floor": 70.33,
-     "form": 28.31
-    },
-    "rank": {
-     "pf": 4,
-     "allplay": 4,
-     "win": 8,
-     "coaching": 3,
-     "kader": 1,
-     "floor": 6,
-     "form": 4
-    },
-    "z": {
-     "pf": -0.567,
-     "allplay": -0.69,
-     "win": 0.0,
-     "coaching": -0.898,
-     "kader": -1.191,
-     "floor": 0.461,
-     "form": -0.69
-    }
-   },
-   "score": {
-    "Standard": {
-     "minmax": 18.11,
-     "rank": 3.35,
-     "z": -0.684
-    },
-    "Verdienst": {
-     "minmax": 30.76,
-     "rank": 4.4,
-     "z": -0.486
-    },
-    "Form": {
-     "minmax": 20.04,
-     "rank": 3.6,
-     "z": -0.736
-    }
-   },
-   "rang_score": 8
-  },
-  {
-   "team_id": 5,
-   "name": "TeamTy",
-   "division": 1,
-   "games": 12,
-   "w": 6,
-   "l": 6,
-   "t": 0,
-   "pf": 2333.33,
-   "pa": 2484.72,
-   "pf_per_game": 194.44,
-   "win_pct": 50.0,
-   "allplay_w": 53,
-   "allplay_l": 55,
-   "allplay_t": 0,
-   "allplay_pct": 49.07,
-   "median_w": 5,
-   "median_l": 7,
-   "matchup_glueck": 1.0,
-   "spielplan_pkt": -27.87,
-   "optimal": 2678.24,
-   "verschenkt": 344.91,
-   "efficiency": 87.12,
-   "kader_potenzial": 223.19,
-   "kader_projektion": 216.69,
-   "bench": 829.4,
-   "floor": 137.03,
-   "form": 189.41,
-   "form_delta": -5.04,
-   "form_band": 17.23,
-   "streak": "L1",
-   "projection": 2436.72,
-   "projektions_delta": -103.39,
-   "waiver_prio": 5,
-   "moves": 6,
-   "kader_quelle": "projektion",
-   "rang": 6,
-   "rang_division": 3,
-   "norm": {
-    "minmax": {
-     "pf": 0.34,
-     "allplay": 36.59,
-     "win": 33.33,
-     "coaching": 69.43,
-     "kader": 100.0,
-     "floor": 28.6,
-     "form": 18.41
-    },
-    "rank": {
-     "pf": 2,
-     "allplay": 5,
-     "win": 8,
-     "coaching": 5,
-     "kader": 10,
-     "floor": 4,
-     "form": 3
-    },
-    "z": {
-     "pf": -0.866,
-     "allplay": -0.086,
-     "win": 0.0,
-     "coaching": 0.189,
-     "kader": 1.559,
-     "floor": -0.737,
-     "form": -0.964
-    }
-   },
-   "score": {
-    "Standard": {
-     "minmax": 44.05,
+     "minmax": 27.79,
      "rank": 5.25,
-     "z": 0.054
+     "z": -0.399
     },
     "Verdienst": {
-     "minmax": 37.67,
-     "rank": 4.55,
-     "z": -0.249
+     "minmax": 35.19,
+     "rank": 5.5,
+     "z": -0.225
     },
     "Form": {
-     "minmax": 32.6,
-     "rank": 4.2,
-     "z": -0.357
-    }
-   },
-   "rang_score": 5
-  },
-  {
-   "team_id": 8,
-   "name": "gloane saubande",
-   "division": 2,
-   "games": 12,
-   "w": 5,
-   "l": 7,
-   "t": 0,
-   "pf": 2391.23,
-   "pa": 2544.08,
-   "pf_per_game": 199.27,
-   "win_pct": 41.67,
-   "allplay_w": 54,
-   "allplay_l": 54,
-   "allplay_t": 0,
-   "allplay_pct": 50.0,
-   "median_w": 6,
-   "median_l": 6,
-   "matchup_glueck": -1.03,
-   "spielplan_pkt": -87.23,
-   "optimal": 2664.03,
-   "verschenkt": 272.8,
-   "efficiency": 89.76,
-   "kader_potenzial": 222.0,
-   "kader_projektion": 207.51,
-   "bench": 754.59,
-   "floor": 154.41,
-   "form": 177.47,
-   "form_delta": -21.8,
-   "form_band": 17.23,
-   "streak": "W1",
-   "projection": 2483.23,
-   "projektions_delta": -92.0,
-   "waiver_prio": 10,
-   "moves": 35,
-   "kader_quelle": "projektion",
-   "rang": 7,
-   "rang_division": 4,
-   "norm": {
-    "minmax": {
-     "pf": 12.68,
-     "allplay": 39.02,
-     "win": 16.67,
-     "coaching": 96.59,
-     "kader": 64.17,
-     "floor": 55.91,
-     "form": 0.0
-    },
-    "rank": {
-     "pf": 6,
-     "allplay": 6,
-     "win": 4,
-     "coaching": 9,
-     "kader": 7,
-     "floor": 5,
-     "form": 1
-    },
-    "z": {
-     "pf": -0.46,
-     "allplay": 0.0,
-     "win": -0.645,
-     "coaching": 1.015,
-     "kader": 0.574,
-     "floor": 0.047,
-     "form": -1.474
-    }
-   },
-   "score": {
-    "Standard": {
-     "minmax": 44.85,
-     "rank": 6.45,
-     "z": 0.112
-    },
-    "Verdienst": {
-     "minmax": 51.32,
-     "rank": 6.55,
-     "z": 0.155
-    },
-    "Form": {
-     "minmax": 28.37,
-     "rank": 4.65,
-     "z": -0.449
-    }
-   },
-   "rang_score": 4
-  },
-  {
-   "team_id": 10,
-   "name": "SaureGurken",
-   "division": 2,
-   "games": 12,
-   "w": 5,
-   "l": 7,
-   "t": 0,
-   "pf": 2376.43,
-   "pa": 2365.13,
-   "pf_per_game": 198.04,
-   "win_pct": 41.67,
-   "allplay_w": 45,
-   "allplay_l": 63,
-   "allplay_t": 0,
-   "allplay_pct": 41.67,
-   "median_w": 6,
-   "median_l": 6,
-   "matchup_glueck": -0.24,
-   "spielplan_pkt": 91.72,
-   "optimal": 2817.84,
-   "verschenkt": 441.41,
-   "efficiency": 84.34,
-   "kader_potenzial": 234.82,
-   "kader_projektion": 211.43,
-   "bench": 1056.61,
-   "floor": 135.44,
-   "form": 232.91,
-   "form_delta": 34.87,
-   "form_band": 17.23,
-   "streak": "W3",
-   "projection": 2420.71,
-   "projektions_delta": -44.28,
-   "waiver_prio": 2,
-   "moves": 7,
-   "kader_quelle": "projektion",
-   "rang": 8,
-   "rang_division": 5,
-   "norm": {
-    "minmax": {
-     "pf": 9.53,
-     "allplay": 17.07,
-     "win": 16.67,
-     "coaching": 40.75,
-     "kader": 79.46,
-     "floor": 26.1,
-     "form": 85.51
-    },
-    "rank": {
-     "pf": 5,
-     "allplay": 3,
-     "win": 4,
-     "coaching": 4,
-     "kader": 8,
-     "floor": 3,
-     "form": 8
-    },
-    "z": {
-     "pf": -0.564,
-     "allplay": -0.776,
-     "win": -0.645,
-     "coaching": -0.684,
-     "kader": 0.994,
-     "floor": -0.809,
-     "form": 0.894
-    }
-   },
-   "score": {
-    "Standard": {
-     "minmax": 33.68,
-     "rank": 4.95,
-     "z": -0.264
-    },
-    "Verdienst": {
-     "minmax": 23.98,
-     "rank": 3.8,
-     "z": -0.698
-    },
-    "Form": {
-     "minmax": 48.12,
-     "rank": 5.75,
-     "z": 0.037
+     "minmax": 30.21,
+     "rank": 5.65,
+     "z": -0.218
     }
    },
    "rang_score": 7
   },
   {
-   "team_id": 3,
-   "name": "4th Down Syndrom",
-   "division": 1,
-   "games": 12,
-   "w": 5,
+   "team_id": 8,
+   "name": "gloane saubande",
+   "division": 2,
+   "games": 13,
+   "w": 6,
    "l": 7,
    "t": 0,
-   "pf": 2331.72,
-   "pa": 2519.72,
-   "pf_per_game": 194.31,
-   "win_pct": 41.67,
-   "allplay_w": 38,
-   "allplay_l": 70,
+   "pf": 2606.31,
+   "pa": 2714.36,
+   "pf_per_game": 200.49,
+   "win_pct": 46.15,
+   "allplay_w": 60,
+   "allplay_l": 57,
    "allplay_t": 0,
-   "allplay_pct": 35.19,
-   "median_w": 3,
-   "median_l": 9,
-   "matchup_glueck": 1.84,
-   "spielplan_pkt": -62.87,
-   "optimal": 2643.67,
-   "verschenkt": 311.95,
-   "efficiency": 88.2,
-   "kader_potenzial": 220.31,
-   "kader_projektion": 193.55,
-   "bench": 749.11,
-   "floor": 118.83,
-   "form": 226.07,
-   "form_delta": 31.76,
-   "form_band": 17.23,
-   "streak": "W1",
-   "projection": 2428.25,
-   "projektions_delta": -96.53,
-   "waiver_prio": 4,
-   "moves": 16,
+   "allplay_pct": 51.28,
+   "median_w": 7,
+   "median_l": 6,
+   "matchup_glueck": -1.03,
+   "spielplan_pkt": -57.79,
+   "optimal": 2894.01,
+   "verschenkt": 287.7,
+   "efficiency": 90.06,
+   "kader_potenzial": 222.62,
+   "kader_projektion": 210.49,
+   "bench": 780.19,
+   "floor": 154.41,
+   "form": 197.69,
+   "form_delta": -2.79,
+   "form_band": 17.18,
+   "streak": "W2",
+   "projection": 2680.05,
+   "projektions_delta": -73.74,
+   "waiver_prio": 10,
+   "moves": 38,
    "kader_quelle": "projektion",
-   "rang": 9,
+   "rang": 6,
    "rang_division": 4,
    "norm": {
     "minmax": {
-     "pf": 0.0,
-     "allplay": 0.0,
+     "pf": 16.5,
+     "allplay": 40.43,
      "win": 16.67,
-     "coaching": 80.54,
-     "kader": 9.69,
-     "floor": 0.0,
-     "form": 74.96
+     "coaching": 94.78,
+     "kader": 72.02,
+     "floor": 55.91,
+     "form": 24.67
     },
     "rank": {
-     "pf": 1,
-     "allplay": 1,
-     "win": 4,
-     "coaching": 6,
-     "kader": 2,
-     "floor": 1,
-     "form": 6
+     "pf": 6,
+     "allplay": 5,
+     "win": 7,
+     "coaching": 9,
+     "kader": 6,
+     "floor": 5,
+     "form": 4
     },
     "z": {
-     "pf": -0.877,
-     "allplay": -1.38,
-     "win": -0.645,
-     "coaching": 0.527,
-     "kader": -0.925,
-     "floor": -1.558,
-     "form": 0.602
+     "pf": -0.317,
+     "allplay": 0.113,
+     "win": -0.286,
+     "coaching": 1.123,
+     "kader": 0.536,
+     "floor": 0.047,
+     "form": -0.358
     }
    },
    "score": {
     "Standard": {
-     "minmax": 10.48,
-     "rank": 1.75,
-     "z": -0.943
+     "minmax": 48.13,
+     "rank": 5.95,
+     "z": 0.184
     },
     "Verdienst": {
-     "minmax": 25.83,
-     "rank": 2.8,
-     "z": -0.661
+     "minmax": 51.89,
+     "rank": 6.6,
+     "z": 0.28
     },
     "Form": {
-     "minmax": 35.26,
-     "rank": 3.35,
-     "z": -0.35
+     "minmax": 38.72,
+     "rank": 5.35,
+     "z": 0.006
     }
    },
-   "rang_score": 10
+   "rang_score": 4
+  },
+  {
+   "team_id": 7,
+   "name": "Rotzleffe",
+   "division": 1,
+   "games": 13,
+   "w": 6,
+   "l": 7,
+   "t": 0,
+   "pf": 2551.71,
+   "pa": 2660.19,
+   "pf_per_game": 196.29,
+   "win_pct": 46.15,
+   "allplay_w": 48,
+   "allplay_l": 69,
+   "allplay_t": 0,
+   "allplay_pct": 41.03,
+   "median_w": 5,
+   "median_l": 8,
+   "matchup_glueck": 0.66,
+   "spielplan_pkt": -3.62,
+   "optimal": 3021.99,
+   "verschenkt": 470.28,
+   "efficiency": 84.44,
+   "kader_potenzial": 232.46,
+   "kader_projektion": 195.78,
+   "bench": 1125.5,
+   "floor": 163.59,
+   "form": 183.12,
+   "form_delta": -13.17,
+   "form_band": 17.18,
+   "streak": "L3",
+   "projection": 2676.52,
+   "projektions_delta": -124.81,
+   "waiver_prio": 3,
+   "moves": 6,
+   "kader_quelle": "projektion",
+   "rang": 7,
+   "rang_division": 3,
+   "norm": {
+    "minmax": {
+     "pf": 6.43,
+     "allplay": 14.89,
+     "win": 16.67,
+     "coaching": 33.44,
+     "kader": 0.0,
+     "floor": 70.33,
+     "form": 2.66
+    },
+    "rank": {
+     "pf": 3,
+     "allplay": 4,
+     "win": 7,
+     "coaching": 4,
+     "kader": 1,
+     "floor": 6,
+     "form": 2
+    },
+    "z": {
+     "pf": -0.661,
+     "allplay": -0.79,
+     "win": -0.286,
+     "coaching": -0.739,
+     "kader": -1.535,
+     "floor": 0.461,
+     "form": -1.11
+    }
+   },
+   "score": {
+    "Standard": {
+     "minmax": 16.03,
+     "rank": 3.15,
+     "z": -0.807
+    },
+    "Verdienst": {
+     "minmax": 27.26,
+     "rank": 4.4,
+     "z": -0.511
+    },
+    "Form": {
+     "minmax": 9.28,
+     "rank": 2.8,
+     "z": -0.946
+    }
+   },
+   "rang_score": 9
   },
   {
    "team_id": 9,
    "name": "Dynamo",
    "division": 1,
-   "games": 12,
-   "w": 4,
+   "games": 13,
+   "w": 5,
    "l": 8,
    "t": 0,
-   "pf": 2359.93,
-   "pa": 2379.2,
-   "pf_per_game": 196.66,
-   "win_pct": 33.33,
-   "allplay_w": 42,
-   "allplay_l": 66,
+   "pf": 2566.01,
+   "pa": 2564.35,
+   "pf_per_game": 197.39,
+   "win_pct": 38.46,
+   "allplay_w": 47,
+   "allplay_l": 70,
    "allplay_t": 0,
-   "allplay_pct": 38.89,
-   "median_w": 4,
+   "allplay_pct": 40.17,
+   "median_w": 5,
    "median_l": 8,
    "matchup_glueck": 0.12,
-   "spielplan_pkt": 77.65,
-   "optimal": 2936.08,
-   "verschenkt": 576.15,
-   "efficiency": 80.38,
-   "kader_potenzial": 244.67,
-   "kader_projektion": 195.01,
-   "bench": 1108.73,
+   "spielplan_pkt": 92.22,
+   "optimal": 3153.36,
+   "verschenkt": 587.35,
+   "efficiency": 81.37,
+   "kader_potenzial": 242.57,
+   "kader_projektion": 212.37,
+   "bench": 1137.63,
    "floor": 170.62,
-   "form": 180.14,
-   "form_delta": -16.52,
-   "form_band": 17.23,
-   "streak": "L4",
-   "projection": 2531.28,
-   "projektions_delta": -171.35,
-   "waiver_prio": 6,
-   "moves": 12,
+   "form": 187.58,
+   "form_delta": -9.81,
+   "form_band": 17.18,
+   "streak": "W1",
+   "projection": 2724.81,
+   "projektions_delta": -158.8,
+   "waiver_prio": 8,
+   "moves": 13,
+   "kader_quelle": "projektion",
+   "rang": 8,
+   "rang_division": 4,
+   "norm": {
+    "minmax": {
+     "pf": 9.07,
+     "allplay": 12.77,
+     "win": 0.0,
+     "coaching": 0.0,
+     "kader": 81.24,
+     "floor": 81.38,
+     "form": 9.4
+    },
+    "rank": {
+     "pf": 5,
+     "allplay": 3,
+     "win": 3,
+     "coaching": 1,
+     "kader": 9,
+     "floor": 8,
+     "form": 3
+    },
+    "z": {
+     "pf": -0.571,
+     "allplay": -0.865,
+     "win": -0.859,
+     "coaching": -1.754,
+     "kader": 0.801,
+     "floor": 0.779,
+     "form": -0.88
+    }
+   },
+   "score": {
+    "Standard": {
+     "minmax": 34.36,
+     "rank": 5.4,
+     "z": -0.285
+    },
+    "Verdienst": {
+     "minmax": 17.21,
+     "rank": 3.55,
+     "z": -0.826
+    },
+    "Form": {
+     "minmax": 16.42,
+     "rank": 3.8,
+     "z": -0.734
+    }
+   },
+   "rang_score": 6
+  },
+  {
+   "team_id": 10,
+   "name": "SaureGurken",
+   "division": 2,
+   "games": 13,
+   "w": 5,
+   "l": 8,
+   "t": 0,
+   "pf": 2530.12,
+   "pa": 2622.88,
+   "pf_per_game": 194.62,
+   "win_pct": 38.46,
+   "allplay_w": 45,
+   "allplay_l": 72,
+   "allplay_t": 0,
+   "allplay_pct": 38.46,
+   "median_w": 6,
+   "median_l": 7,
+   "matchup_glueck": -0.24,
+   "spielplan_pkt": 33.69,
+   "optimal": 3005.38,
+   "verschenkt": 475.26,
+   "efficiency": 84.19,
+   "kader_potenzial": 231.18,
+   "kader_projektion": 211.35,
+   "bench": 1138.49,
+   "floor": 135.44,
+   "form": 200.65,
+   "form_delta": 6.03,
+   "form_band": 17.18,
+   "streak": "L1",
+   "projection": 2626.53,
+   "projektions_delta": -96.41,
+   "waiver_prio": 2,
+   "moves": 8,
+   "kader_quelle": "projektion",
+   "rang": 9,
+   "rang_division": 5,
+   "norm": {
+    "minmax": {
+     "pf": 2.44,
+     "allplay": 8.51,
+     "win": 0.0,
+     "coaching": 30.69,
+     "kader": 76.22,
+     "floor": 26.1,
+     "form": 29.14
+    },
+    "rank": {
+     "pf": 2,
+     "allplay": 2,
+     "win": 3,
+     "coaching": 3,
+     "kader": 8,
+     "floor": 3,
+     "form": 5
+    },
+    "z": {
+     "pf": -0.797,
+     "allplay": -1.015,
+     "win": -0.859,
+     "coaching": -0.823,
+     "kader": 0.656,
+     "floor": -0.809,
+     "form": -0.205
+    }
+   },
+   "score": {
+    "Standard": {
+     "minmax": 27.6,
+     "rank": 3.7,
+     "z": -0.492
+    },
+    "Verdienst": {
+     "minmax": 15.74,
+     "rank": 2.55,
+     "z": -0.867
+    },
+    "Form": {
+     "minmax": 23.51,
+     "rank": 3.75,
+     "z": -0.501
+    }
+   },
+   "rang_score": 8
+  },
+  {
+   "team_id": 3,
+   "name": "4th Down Syndrom",
+   "division": 1,
+   "games": 13,
+   "w": 5,
+   "l": 8,
+   "t": 0,
+   "pf": 2516.87,
+   "pa": 2725.8,
+   "pf_per_game": 193.61,
+   "win_pct": 38.46,
+   "allplay_w": 41,
+   "allplay_l": 76,
+   "allplay_t": 0,
+   "allplay_pct": 35.04,
+   "median_w": 3,
+   "median_l": 10,
+   "matchup_glueck": 1.85,
+   "spielplan_pkt": -69.23,
+   "optimal": 2837.87,
+   "verschenkt": 321.0,
+   "efficiency": 88.69,
+   "kader_potenzial": 218.3,
+   "kader_projektion": 197.55,
+   "bench": 791.45,
+   "floor": 118.83,
+   "form": 181.36,
+   "form_delta": -12.25,
+   "form_band": 17.18,
+   "streak": "L1",
+   "projection": 2636.03,
+   "projektions_delta": -119.16,
+   "waiver_prio": 4,
+   "moves": 18,
    "kader_quelle": "projektion",
    "rang": 10,
    "rang_division": 5,
    "norm": {
     "minmax": {
-     "pf": 6.01,
-     "allplay": 9.76,
+     "pf": 0.0,
+     "allplay": 0.0,
      "win": 0.0,
-     "coaching": 0.0,
-     "kader": 15.41,
-     "floor": 81.38,
-     "form": 4.11
+     "coaching": 79.82,
+     "kader": 8.66,
+     "floor": 0.0,
+     "form": 0.0
     },
     "rank": {
-     "pf": 3,
-     "allplay": 2,
-     "win": 1,
-     "coaching": 1,
-     "kader": 4,
-     "floor": 8,
-     "form": 2
+     "pf": 1,
+     "allplay": 1,
+     "win": 3,
+     "coaching": 6,
+     "kader": 3,
+     "floor": 1,
+     "form": 1
     },
     "z": {
-     "pf": -0.679,
-     "allplay": -1.035,
-     "win": -1.291,
-     "coaching": -1.924,
-     "kader": -0.768,
-     "floor": 0.779,
-     "form": -1.36
+     "pf": -0.88,
+     "allplay": -1.316,
+     "win": -0.859,
+     "coaching": 0.669,
+     "kader": -1.286,
+     "floor": -1.558,
+     "form": -1.201
     }
    },
    "score": {
     "Standard": {
-     "minmax": 16.23,
-     "rank": 3.3,
-     "z": -0.769
+     "minmax": 10.15,
+     "rank": 2.0,
+     "z": -1.003
     },
     "Verdienst": {
-     "minmax": 15.85,
+     "minmax": 23.95,
      "rank": 2.7,
-     "z": -0.984
+     "z": -0.624
     },
     "Form": {
-     "minmax": 6.62,
-     "rank": 2.3,
-     "z": -1.14
+     "minmax": 8.85,
+     "rank": 1.7,
+     "z": -0.987
     }
    },
-   "rang_score": 9
+   "rang_score": 10
   }
  ],
  "team_weeks": [
@@ -1089,8 +1089,8 @@
    "gegner_abstand": 22.63,
    "allplay_pct": 55.56,
    "gegner_pkt": -11.89,
-   "matchup_glueck": -0.47,
-   "matchup_kum": -0.47
+   "matchup_glueck": -0.48,
+   "matchup_kum": -0.48
   },
   {
    "team_id": 9,
@@ -1341,8 +1341,8 @@
    "gegner_abstand": 45.54,
    "allplay_pct": 55.56,
    "gegner_pkt": -46.62,
-   "matchup_glueck": -0.72,
-   "matchup_kum": -0.72
+   "matchup_glueck": -0.73,
+   "matchup_kum": -0.73
   },
   {
    "team_id": 8,
@@ -1370,7 +1370,7 @@
    "allplay_pct": 77.78,
    "gegner_pkt": 3.15,
    "matchup_glueck": 0.0,
-   "matchup_kum": -0.47
+   "matchup_kum": -0.48
   },
   {
    "team_id": 9,
@@ -1453,8 +1453,8 @@
    "gegner_abstand": -21.59,
    "allplay_pct": 22.22,
    "gegner_pkt": 25.09,
-   "matchup_glueck": 0.51,
-   "matchup_kum": 0.51
+   "matchup_glueck": 0.52,
+   "matchup_kum": 0.52
   },
   {
    "team_id": 2,
@@ -1622,7 +1622,7 @@
    "allplay_pct": 77.78,
    "gegner_pkt": 13.43,
    "matchup_glueck": 0.0,
-   "matchup_kum": -0.72
+   "matchup_kum": -0.73
   },
   {
    "team_id": 8,
@@ -1650,7 +1650,7 @@
    "allplay_pct": 66.67,
    "gegner_pkt": 2.55,
    "matchup_glueck": 0.0,
-   "matchup_kum": -0.47
+   "matchup_kum": -0.48
   },
   {
    "team_id": 9,
@@ -1734,7 +1734,7 @@
    "allplay_pct": 100.0,
    "gegner_pkt": -18.44,
    "matchup_glueck": 0.0,
-   "matchup_kum": 0.51
+   "matchup_kum": 0.52
   },
   {
    "team_id": 2,
@@ -1817,8 +1817,8 @@
    "gegner_abstand": -38.81,
    "allplay_pct": 33.33,
    "gegner_pkt": 40.88,
-   "matchup_glueck": 0.66,
-   "matchup_kum": 1.58
+   "matchup_glueck": 0.67,
+   "matchup_kum": 1.59
   },
   {
    "team_id": 5,
@@ -1902,7 +1902,7 @@
    "allplay_pct": 11.11,
    "gegner_pkt": -5.89,
    "matchup_glueck": 0.0,
-   "matchup_kum": -0.72
+   "matchup_kum": -0.73
   },
   {
    "team_id": 8,
@@ -1930,7 +1930,7 @@
    "allplay_pct": 88.89,
    "gegner_pkt": -68.72,
    "matchup_glueck": -1.0,
-   "matchup_kum": -1.47
+   "matchup_kum": -1.48
   },
   {
    "team_id": 9,
@@ -2014,7 +2014,7 @@
    "allplay_pct": 11.11,
    "gegner_pkt": -51.89,
    "matchup_glueck": 0.0,
-   "matchup_kum": 0.51
+   "matchup_kum": 0.52
   },
   {
    "team_id": 2,
@@ -2098,7 +2098,7 @@
    "allplay_pct": 33.33,
    "gegner_pkt": -30.03,
    "matchup_glueck": 0.0,
-   "matchup_kum": 1.58
+   "matchup_kum": 1.59
   },
   {
    "team_id": 5,
@@ -2182,7 +2182,7 @@
    "allplay_pct": 66.67,
    "gegner_pkt": -6.99,
    "matchup_glueck": 0.0,
-   "matchup_kum": -0.72
+   "matchup_kum": -0.73
   },
   {
    "team_id": 8,
@@ -2210,7 +2210,7 @@
    "allplay_pct": 44.44,
    "gegner_pkt": -23.48,
    "matchup_glueck": 0.0,
-   "matchup_kum": -1.47
+   "matchup_kum": -1.48
   },
   {
    "team_id": 9,
@@ -2294,7 +2294,7 @@
    "allplay_pct": 88.89,
    "gegner_pkt": 7.74,
    "matchup_glueck": 0.0,
-   "matchup_kum": 0.51
+   "matchup_kum": 0.52
   },
   {
    "team_id": 2,
@@ -2378,7 +2378,7 @@
    "allplay_pct": 33.33,
    "gegner_pkt": -39.35,
    "matchup_glueck": 0.0,
-   "matchup_kum": 1.58
+   "matchup_kum": 1.59
   },
   {
    "team_id": 5,
@@ -2433,8 +2433,8 @@
    "gegner_abstand": 25.31,
    "allplay_pct": 55.56,
    "gegner_pkt": -20.66,
-   "matchup_glueck": -0.41,
-   "matchup_kum": -0.41
+   "matchup_glueck": -0.42,
+   "matchup_kum": -0.42
   },
   {
    "team_id": 7,
@@ -2461,7 +2461,7 @@
    "gegner_abstand": -29.62,
    "allplay_pct": 22.22,
    "gegner_pkt": 34.26,
-   "matchup_glueck": 0.73,
+   "matchup_glueck": 0.74,
    "matchup_kum": 0.01
   },
   {
@@ -2490,7 +2490,7 @@
    "allplay_pct": 0.0,
    "gegner_pkt": 25.17,
    "matchup_glueck": 0.0,
-   "matchup_kum": -1.47
+   "matchup_kum": -1.48
   },
   {
    "team_id": 9,
@@ -2574,7 +2574,7 @@
    "allplay_pct": 66.67,
    "gegner_pkt": 6.78,
    "matchup_glueck": 0.0,
-   "matchup_kum": 0.51
+   "matchup_kum": 0.52
   },
   {
    "team_id": 2,
@@ -2601,8 +2601,8 @@
    "gegner_abstand": 41.83,
    "allplay_pct": 55.56,
    "gegner_pkt": -36.69,
-   "matchup_glueck": -0.63,
-   "matchup_kum": -0.63
+   "matchup_glueck": -0.64,
+   "matchup_kum": -0.64
   },
   {
    "team_id": 3,
@@ -2658,7 +2658,7 @@
    "allplay_pct": 44.44,
    "gegner_pkt": -12.84,
    "matchup_glueck": 0.0,
-   "matchup_kum": 1.58
+   "matchup_kum": 1.59
   },
   {
    "team_id": 5,
@@ -2714,7 +2714,7 @@
    "allplay_pct": 88.89,
    "gegner_pkt": 8.19,
    "matchup_glueck": 0.0,
-   "matchup_kum": -0.41
+   "matchup_kum": -0.42
   },
   {
    "team_id": 7,
@@ -2770,7 +2770,7 @@
    "allplay_pct": 77.78,
    "gegner_pkt": 22.16,
    "matchup_glueck": 0.0,
-   "matchup_kum": -1.47
+   "matchup_kum": -1.48
   },
   {
    "team_id": 9,
@@ -2853,8 +2853,8 @@
    "gegner_abstand": 35.94,
    "allplay_pct": 55.56,
    "gegner_pkt": -33.9,
-   "matchup_glueck": -0.54,
-   "matchup_kum": -0.03
+   "matchup_glueck": -0.55,
+   "matchup_kum": -0.04
   },
   {
    "team_id": 2,
@@ -2881,8 +2881,8 @@
    "gegner_abstand": -42.52,
    "allplay_pct": 22.22,
    "gegner_pkt": 44.56,
-   "matchup_glueck": 0.75,
-   "matchup_kum": 0.12
+   "matchup_glueck": 0.77,
+   "matchup_kum": 0.13
   },
   {
    "team_id": 3,
@@ -2938,7 +2938,7 @@
    "allplay_pct": 77.78,
    "gegner_pkt": 5.99,
    "matchup_glueck": 0.0,
-   "matchup_kum": 1.58
+   "matchup_kum": 1.59
   },
   {
    "team_id": 5,
@@ -2994,7 +2994,7 @@
    "allplay_pct": 88.89,
    "gegner_pkt": 0.5,
    "matchup_glueck": 0.0,
-   "matchup_kum": -0.41
+   "matchup_kum": -0.42
   },
   {
    "team_id": 7,
@@ -3050,7 +3050,7 @@
    "allplay_pct": 44.44,
    "gegner_pkt": -35.54,
    "matchup_glueck": 0.0,
-   "matchup_kum": -1.47
+   "matchup_kum": -1.48
   },
   {
    "team_id": 9,
@@ -3134,7 +3134,7 @@
    "allplay_pct": 100.0,
    "gegner_pkt": -6.03,
    "matchup_glueck": 0.0,
-   "matchup_kum": -0.03
+   "matchup_kum": -0.04
   },
   {
    "team_id": 2,
@@ -3162,7 +3162,7 @@
    "allplay_pct": 55.56,
    "gegner_pkt": -29.91,
    "matchup_glueck": -0.35,
-   "matchup_kum": -0.22
+   "matchup_kum": -0.23
   },
   {
    "team_id": 3,
@@ -3217,8 +3217,8 @@
    "gegner_abstand": -35.0,
    "allplay_pct": 33.33,
    "gegner_pkt": 27.72,
-   "matchup_glueck": 0.55,
-   "matchup_kum": 2.13
+   "matchup_glueck": 0.56,
+   "matchup_kum": 2.15
   },
   {
    "team_id": 5,
@@ -3274,7 +3274,7 @@
    "allplay_pct": 0.0,
    "gegner_pkt": 26.94,
    "matchup_glueck": 0.0,
-   "matchup_kum": -0.41
+   "matchup_kum": -0.42
   },
   {
    "team_id": 7,
@@ -3330,7 +3330,7 @@
    "allplay_pct": 88.89,
    "gegner_pkt": -8.52,
    "matchup_glueck": 0.0,
-   "matchup_kum": -1.47
+   "matchup_kum": -1.48
   },
   {
    "team_id": 9,
@@ -3414,7 +3414,7 @@
    "allplay_pct": 66.67,
    "gegner_pkt": 52.08,
    "matchup_glueck": 0.0,
-   "matchup_kum": -0.03
+   "matchup_kum": -0.04
   },
   {
    "team_id": 2,
@@ -3442,7 +3442,7 @@
    "allplay_pct": 55.56,
    "gegner_pkt": 18.8,
    "matchup_glueck": 0.0,
-   "matchup_kum": -0.22
+   "matchup_kum": -0.23
   },
   {
    "team_id": 3,
@@ -3498,7 +3498,7 @@
    "allplay_pct": 88.89,
    "gegner_pkt": -97.5,
    "matchup_glueck": -1.0,
-   "matchup_kum": 1.13
+   "matchup_kum": 1.15
   },
   {
    "team_id": 5,
@@ -3554,7 +3554,7 @@
    "allplay_pct": 33.33,
    "gegner_pkt": -6.6,
    "matchup_glueck": 0.0,
-   "matchup_kum": -0.41
+   "matchup_kum": -0.42
   },
   {
    "team_id": 7,
@@ -3581,8 +3581,8 @@
    "gegner_abstand": -37.4,
    "allplay_pct": 44.44,
    "gegner_pkt": 38.05,
-   "matchup_glueck": 0.65,
-   "matchup_kum": 1.65
+   "matchup_glueck": 0.66,
+   "matchup_kum": 1.66
   },
   {
    "team_id": 8,
@@ -3610,7 +3610,7 @@
    "allplay_pct": 0.0,
    "gegner_pkt": -28.66,
    "matchup_glueck": 0.0,
-   "matchup_kum": -1.47
+   "matchup_kum": -1.48
   },
   {
    "team_id": 9,
@@ -3694,7 +3694,7 @@
    "allplay_pct": 100.0,
    "gegner_pkt": 5.61,
    "matchup_glueck": 0.0,
-   "matchup_kum": -0.03
+   "matchup_kum": -0.04
   },
   {
    "team_id": 2,
@@ -3721,7 +3721,7 @@
    "gegner_abstand": -18.31,
    "allplay_pct": 33.33,
    "gegner_pkt": 25.47,
-   "matchup_glueck": 0.4,
+   "matchup_glueck": 0.41,
    "matchup_kum": 0.18
   },
   {
@@ -3778,7 +3778,7 @@
    "allplay_pct": 44.44,
    "gegner_pkt": 24.93,
    "matchup_glueck": 0.28,
-   "matchup_kum": 1.41
+   "matchup_kum": 1.43
   },
   {
    "team_id": 5,
@@ -3833,8 +3833,8 @@
    "gegner_abstand": 34.68,
    "allplay_pct": 66.67,
    "gegner_pkt": -27.51,
-   "matchup_glueck": -0.58,
-   "matchup_kum": -0.99
+   "matchup_glueck": -0.59,
+   "matchup_kum": -1.0
   },
   {
    "team_id": 7,
@@ -3862,7 +3862,7 @@
    "allplay_pct": 55.56,
    "gegner_pkt": -67.36,
    "matchup_glueck": -1.0,
-   "matchup_kum": 0.65
+   "matchup_kum": 0.66
   },
   {
    "team_id": 8,
@@ -3890,7 +3890,7 @@
    "allplay_pct": 11.11,
    "gegner_pkt": 8.72,
    "matchup_glueck": 0.0,
-   "matchup_kum": -1.47
+   "matchup_kum": -1.48
   },
   {
    "team_id": 9,
@@ -3974,7 +3974,7 @@
    "allplay_pct": 66.67,
    "gegner_pkt": 32.01,
    "matchup_glueck": 0.0,
-   "matchup_kum": -0.03
+   "matchup_kum": -0.04
   },
   {
    "team_id": 2,
@@ -4029,8 +4029,8 @@
    "gegner_abstand": -30.75,
    "allplay_pct": 22.22,
    "gegner_pkt": 34.96,
-   "matchup_glueck": 0.84,
-   "matchup_kum": 1.84
+   "matchup_glueck": 0.85,
+   "matchup_kum": 1.85
   },
   {
    "team_id": 4,
@@ -4058,7 +4058,7 @@
    "allplay_pct": 88.89,
    "gegner_pkt": -99.97,
    "matchup_glueck": -1.0,
-   "matchup_kum": 0.41
+   "matchup_kum": 0.43
   },
   {
    "team_id": 5,
@@ -4114,7 +4114,7 @@
    "allplay_pct": 100.0,
    "gegner_pkt": -24.48,
    "matchup_glueck": 0.0,
-   "matchup_kum": -0.99
+   "matchup_kum": -1.0
   },
   {
    "team_id": 7,
@@ -4142,7 +4142,7 @@
    "allplay_pct": 0.0,
    "gegner_pkt": 31.36,
    "matchup_glueck": 0.0,
-   "matchup_kum": 0.65
+   "matchup_kum": 0.66
   },
   {
    "team_id": 8,
@@ -4169,7 +4169,7 @@
    "gegner_abstand": -23.62,
    "allplay_pct": 44.44,
    "gegner_pkt": 27.83,
-   "matchup_glueck": 0.44,
+   "matchup_glueck": 0.45,
    "matchup_kum": -1.03
   },
   {
@@ -4225,6 +4225,286 @@
    "gegner_abstand": 7.0,
    "allplay_pct": 77.78,
    "gegner_pkt": -2.78,
+   "matchup_glueck": 0.0,
+   "matchup_kum": -0.24
+  },
+  {
+   "team_id": 1,
+   "week": 13,
+   "opponent_id": 10,
+   "home": true,
+   "pf": 257.75,
+   "pa": 153.69,
+   "result": "W",
+   "starter_sum": 257.75,
+   "starter_projection": 225.74,
+   "bench": 99.43,
+   "optimal": 283.35,
+   "verschenkt": 25.6,
+   "efficiency": 90.97,
+   "projektions_delta": 32.01,
+   "abweichung": 0.0,
+   "allplay_w": 9,
+   "allplay_l": 0,
+   "allplay_t": 0,
+   "wochenrang": 1,
+   "median_win": true,
+   "median_abstand": 61.52,
+   "gegner_abstand": -42.55,
+   "allplay_pct": 100.0,
+   "gegner_pkt": 46.03,
+   "matchup_glueck": 0.0,
+   "matchup_kum": -0.04
+  },
+  {
+   "team_id": 2,
+   "week": 13,
+   "opponent_id": 4,
+   "home": false,
+   "pf": 216.81,
+   "pa": 186.39,
+   "result": "W",
+   "starter_sum": 216.81,
+   "starter_projection": 183.2,
+   "bench": 96.85,
+   "optimal": 264.81,
+   "verschenkt": 48.0,
+   "efficiency": 81.87,
+   "projektions_delta": 33.61,
+   "abweichung": 0.0,
+   "allplay_w": 7,
+   "allplay_l": 2,
+   "allplay_t": 0,
+   "wochenrang": 3,
+   "median_win": true,
+   "median_abstand": 20.58,
+   "gegner_abstand": -9.85,
+   "allplay_pct": 77.78,
+   "gegner_pkt": 13.33,
+   "matchup_glueck": 0.0,
+   "matchup_kum": -0.08
+  },
+  {
+   "team_id": 3,
+   "week": 13,
+   "opponent_id": 9,
+   "home": false,
+   "pf": 185.15,
+   "pa": 206.08,
+   "result": "L",
+   "starter_sum": 185.15,
+   "starter_projection": 207.78,
+   "bench": 42.34,
+   "optimal": 194.2,
+   "verschenkt": 9.05,
+   "efficiency": 95.34,
+   "projektions_delta": -22.63,
+   "abweichung": 0.0,
+   "allplay_w": 3,
+   "allplay_l": 6,
+   "allplay_t": 0,
+   "wochenrang": 7,
+   "median_win": false,
+   "median_abstand": -11.09,
+   "gegner_abstand": 9.85,
+   "allplay_pct": 33.33,
+   "gegner_pkt": -6.37,
+   "matchup_glueck": 0.0,
+   "matchup_kum": 1.85
+  },
+  {
+   "team_id": 4,
+   "week": 13,
+   "opponent_id": 2,
+   "home": true,
+   "pf": 186.39,
+   "pa": 216.81,
+   "result": "L",
+   "starter_sum": 186.39,
+   "starter_projection": 184.19,
+   "bench": 85.32,
+   "optimal": 222.0,
+   "verschenkt": 35.61,
+   "efficiency": 83.96,
+   "projektions_delta": 2.2,
+   "abweichung": 0.0,
+   "allplay_w": 4,
+   "allplay_l": 5,
+   "allplay_t": 0,
+   "wochenrang": 6,
+   "median_win": false,
+   "median_abstand": -9.85,
+   "gegner_abstand": 20.58,
+   "allplay_pct": 44.44,
+   "gegner_pkt": -17.1,
+   "matchup_glueck": 0.0,
+   "matchup_kum": 0.43
+  },
+  {
+   "team_id": 5,
+   "week": 13,
+   "opponent_id": 7,
+   "home": true,
+   "pf": 230.14,
+   "pa": 175.78,
+   "result": "W",
+   "starter_sum": 230.14,
+   "starter_projection": 220.27,
+   "bench": 106.35,
+   "optimal": 296.19,
+   "verschenkt": 66.05,
+   "efficiency": 77.7,
+   "projektions_delta": 9.87,
+   "abweichung": 0.0,
+   "allplay_w": 8,
+   "allplay_l": 1,
+   "allplay_t": 0,
+   "wochenrang": 2,
+   "median_win": true,
+   "median_abstand": 33.91,
+   "gegner_abstand": -20.46,
+   "allplay_pct": 88.89,
+   "gegner_pkt": 23.94,
+   "matchup_glueck": 0.0,
+   "matchup_kum": 1.0
+  },
+  {
+   "team_id": 6,
+   "week": 13,
+   "opponent_id": 8,
+   "home": true,
+   "pf": 170.28,
+   "pa": 215.08,
+   "result": "L",
+   "starter_sum": 170.28,
+   "starter_projection": 198.23,
+   "bench": 7.9,
+   "optimal": 173.88,
+   "verschenkt": 3.6,
+   "efficiency": 97.93,
+   "projektions_delta": -27.95,
+   "abweichung": 0.0,
+   "allplay_w": 1,
+   "allplay_l": 8,
+   "allplay_t": 0,
+   "wochenrang": 9,
+   "median_win": false,
+   "median_abstand": -25.96,
+   "gegner_abstand": 18.85,
+   "allplay_pct": 11.11,
+   "gegner_pkt": -15.37,
+   "matchup_glueck": 0.0,
+   "matchup_kum": -1.0
+  },
+  {
+   "team_id": 7,
+   "week": 13,
+   "opponent_id": 5,
+   "home": false,
+   "pf": 175.78,
+   "pa": 230.14,
+   "result": "L",
+   "starter_sum": 175.78,
+   "starter_projection": 182.05,
+   "bench": 29.02,
+   "optimal": 181.78,
+   "verschenkt": 6.0,
+   "efficiency": 96.7,
+   "projektions_delta": -6.27,
+   "abweichung": 0.0,
+   "allplay_w": 2,
+   "allplay_l": 7,
+   "allplay_t": 0,
+   "wochenrang": 8,
+   "median_win": false,
+   "median_abstand": -20.46,
+   "gegner_abstand": 33.91,
+   "allplay_pct": 22.22,
+   "gegner_pkt": -30.43,
+   "matchup_glueck": 0.0,
+   "matchup_kum": 0.66
+  },
+  {
+   "team_id": 8,
+   "week": 13,
+   "opponent_id": 6,
+   "home": false,
+   "pf": 215.08,
+   "pa": 170.28,
+   "result": "W",
+   "starter_sum": 215.08,
+   "starter_projection": 196.82,
+   "bench": 25.6,
+   "optimal": 229.98,
+   "verschenkt": 14.9,
+   "efficiency": 93.52,
+   "projektions_delta": 18.26,
+   "abweichung": 0.0,
+   "allplay_w": 6,
+   "allplay_l": 3,
+   "allplay_t": 0,
+   "wochenrang": 4,
+   "median_win": true,
+   "median_abstand": 18.85,
+   "gegner_abstand": -25.96,
+   "allplay_pct": 66.67,
+   "gegner_pkt": 29.44,
+   "matchup_glueck": 0.0,
+   "matchup_kum": -1.03
+  },
+  {
+   "team_id": 9,
+   "week": 13,
+   "opponent_id": 3,
+   "home": true,
+   "pf": 206.08,
+   "pa": 185.15,
+   "result": "W",
+   "starter_sum": 206.08,
+   "starter_projection": 193.53,
+   "bench": 28.9,
+   "optimal": 217.28,
+   "verschenkt": 11.2,
+   "efficiency": 94.85,
+   "projektions_delta": 12.55,
+   "abweichung": 0.0,
+   "allplay_w": 5,
+   "allplay_l": 4,
+   "allplay_t": 0,
+   "wochenrang": 5,
+   "median_win": true,
+   "median_abstand": 9.85,
+   "gegner_abstand": -11.09,
+   "allplay_pct": 55.56,
+   "gegner_pkt": 14.57,
+   "matchup_glueck": 0.0,
+   "matchup_kum": 0.12
+  },
+  {
+   "team_id": 10,
+   "week": 13,
+   "opponent_id": 1,
+   "home": false,
+   "pf": 153.69,
+   "pa": 257.75,
+   "result": "L",
+   "starter_sum": 153.69,
+   "starter_projection": 205.82,
+   "bench": 81.88,
+   "optimal": 187.54,
+   "verschenkt": 33.85,
+   "efficiency": 81.95,
+   "projektions_delta": -52.13,
+   "abweichung": 0.0,
+   "allplay_w": 0,
+   "allplay_l": 9,
+   "allplay_t": 0,
+   "wochenrang": 10,
+   "median_win": false,
+   "median_abstand": -42.55,
+   "gegner_abstand": 61.52,
+   "allplay_pct": 0.0,
+   "gegner_pkt": -58.04,
    "matchup_glueck": 0.0,
    "matchup_kum": -0.24
   }
@@ -4337,6 +4617,15 @@
    "low": 183.09,
    "median": 213.84,
    "effizienz_liga": 85.61
+  },
+  {
+   "week": 13,
+   "top_team_id": 1,
+   "ligaschnitt": 199.72,
+   "high": 257.75,
+   "low": 153.69,
+   "median": 196.24,
+   "effizienz_liga": 88.72
   }
  ]
 }
