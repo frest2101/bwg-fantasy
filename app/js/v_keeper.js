@@ -183,7 +183,7 @@ function draftNext(box, K) {
   const po = S.man.datenstand?.playoff_woche, ab = D.abweichung || [];
   const note = h('p', {class: 'note'}, fest
     ? `Fest nach den Playoffs ${season}, aus den Ergebnissen laut ESPN` + (D.espn_bestaetigt ? ' (von ESPNs Endplätzen bestätigt). ' : '; ESPN hat die Endplätze noch nicht gemeldet. ')
-    : `Simulation nach W${S.tw}` + (po ? `, Playoffs gespielt bis W${po}` : '') + ', 10 000 Läufe. Bracket nach dem Regelwerk (Runde 1 über Kreuz, Runde 2 neu gesetzt, Spiel um Platz 5); die Trostrunde ist eine Annahme zur ESPN-Mechanik, die nach W15–17 geprüft wird. ',
+    : `Simulation nach W${S.tw}` + (po ? `, Playoffs gespielt bis W${po}` : '') + ', 10 000 Läufe. Bracket nach Abschnitt 8 des Regelwerks (Runde 1 über Kreuz, Runde 2 neu gesetzt), die Spiele um Platz 3 und 5 so, wie die Liga sie spielt; die Trostrunde ist eine Annahme zur ESPN-Mechanik, die nach W15–17 geprüft wird. ',
     'Getauschte Picks sind nicht berücksichtigt.');
   U.ap(box, h('p', null, `Die Draft-Reihenfolge ${next} ist die umgekehrte Endplatzierung ${season}: Der Letzte hat Pick 1, der Meister Pick 10 – in jeder der zwölf Runden gleich (linear, ohne Lotterie). `,
     U.ib('draft-folgejahr', '')));
