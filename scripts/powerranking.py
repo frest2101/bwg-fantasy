@@ -210,7 +210,8 @@ def bye_count(playoff_teams: int) -> int:
 # Regular Season, 2 = der andere Divisionssieger (beide Freilos in der ersten Runde), 3/4 = besserer/schlechterer
 # Divisionszweiter, 5/6 = besserer/schlechterer Divisionsdritter (liga_order). Runde 1 (W15) über Kreuz: Zweiter der
 # einen Division gegen den Dritten der anderen. Runde 2 (W16) neu gesetzt: Seed 1 gegen den schlechtesten verbliebenen
-# Seed, Seed 2 gegen den anderen Sieger; die Verlierer der Runde 1 spielen um Platz 5. W17: Finale und Spiel um Platz 3.
+# Seed, Seed 2 gegen den anderen Sieger. W17: Finale. Die Platzierungsspiele nennt §8 nicht, sie gelten nach Stephans
+# Angabe (08.12.2026): in W16 die Verlierer der Runde 1 um Platz 5, in W17 die Verlierer der Runde 2 um Platz 3.
 # Annahme zur ESPN-Mechanik bleiben die Trostrunde der vier übrigen (Seeds 7–10 nach Stand) als Leiter (nach jeder
 # Runde: Sieger 7–8 auf Platz 7, Sieger 9–10 auf 8, Verlierer 7–8 auf 9, Verlierer 9–10 auf 10) und der Gleichstand
 # (gewinnt der höhere Seed). ESPN setzt selbst anders (mSettings playoffReseed false), der Commissioner korrigiert von
