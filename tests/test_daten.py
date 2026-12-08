@@ -41,13 +41,15 @@ def allowed_2025() -> dict[str, float]:
     abbrev = {t["id"]: t["abbrev"].upper() for t in teams}
     opponent = {(t["id"], int(week)): (g["awayProTeamId"] if g["homeProTeamId"] == t["id"] else g["homeProTeamId"])
                 for t in teams for week, games in (t.get("proGamesByScoringPeriod") or {}).items() for g in games}
+    # Notion-Referenz = Stand W2: Punkte aus den Rohstats im Liga-Scoring von W2, nicht appliedTotal der Datei – ändert
+    # die Liga das D/ST-Scoring, ersetzt der Wochenabruf den Auszug (espn_fetch.check_prior_scoring, Befund
+    # Gegenprüfung 08.12.2026); bis dahin ist beides gleich
+    table = ef.scoring_table(ef.load_json(ef.week_dir(2026, 2) / "mSettings.json")["settings"])
+    slot = ef.POSITION_SLOTS[ef.DST_POSITION]
     points = defaultdict(list)
-    for entry in ef.load_json(FILES["prior_dst"])["players"]:
-        player = entry["player"]
-        for s in player.get("stats", []):
-            if ((s.get("seasonId"), s.get("statSourceId"), s.get("statSplitTypeId")) == (2025, 0, 1)
-                    and (s.get("stats") or {}).get(ef.STAT_PLAYED) == 1):
-                points[abbrev[opponent[(player["proTeamId"], s["scoringPeriodId"])]]].append(s["appliedTotal"])
+    for player, s in ef.dst_prior_weeks(ef.load_json(FILES["prior_dst"]), 2025):
+        points[abbrev[opponent[(player["proTeamId"], s["scoringPeriodId"])]]].append(
+            float(ef.league_points(s["stats"], table, slot)))
     return {team: statistics.mean(values) for team, values in points.items()}
 
 
