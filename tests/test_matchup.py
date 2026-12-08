@@ -58,7 +58,8 @@ def test_z26_gleich_espn():
 
 # ---------------------------------------------------------------- 2. echte Daten nach W3
 
-SCORING_WARNUNG = "Liga-Scoring geändert – basis/positionen_2025.json löschen, der Wochenabruf holt sie neu"
+SCORING_WARNUNG = ("Liga-Scoring von basis/positionen_2025.json und jüngster Woche verschieden – "
+                   "Auszug oder jüngste Woche noch mit altem Scoring (den Auszug gleicht der Wochenabruf selbst ab)")
 
 
 def test_echte_daten_ohne_warnung(w3):
@@ -340,6 +341,17 @@ def test_attrappe_scoring_der_juengsten_woche():
     # Auszug mit dem alten Scoring, die jüngste Woche schon mit dem neuen: Warnung, auch für einen alten Stand
     assert SCORING_WARNUNG in run(prior=True, latest=neu)["warnungen"]
     assert SCORING_WARNUNG in run(1, prior=True, latest=neu)["warnungen"]
+
+
+def test_attrappe_scoring_overrides():
+    """Auch Overrides der Slots QB bis K zählen (erfunden: ein TE-Premium): Hält der Auszug sie nicht fest, warnt das
+    Modul; mit ihnen nicht (espn_fetch.positions_stale)."""
+    te = {**SETTINGS, "scoringSettings": {"scoringItems": [
+        {"statId": 3, "points": 0.04}, {"statId": 53, "points": 1.0, "pointsOverrides": {"16": 0.0, "6": 1.5}}]}}
+    assert SCORING_WARNUNG in run(prior=True, latest=te)["warnungen"]
+    ssn = FakeSeason(prior=True, latest=te)
+    ssn.prior_positions()["overrides"] = {"6": {"53": 1.5}}
+    assert SCORING_WARNUNG not in matchup.compute_matchup(ssn, [1, 2, 3])["warnungen"]
 
 
 def test_attrappe_wochen_und_bye(fake3):

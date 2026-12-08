@@ -11,9 +11,9 @@ dieselbe Formel wie die D/ST-Faktoren (dst.py), nur je Defense und Position (QB,
 - F = (n·r26 + 5·r25 + 5·1,00)/(n + 10), n = Spiele der Defense in der laufenden Saison; Rang 1 = höchstes F.
 - Vorjahr aus basis/positionen_<vorjahr>.json (Summen je Team, Position und Woche im Liga-Scoring aus den Rohstats,
   espn_fetch.positions_extract); fehlt der Auszug, gilt r25 = 1,00 (Ligamittel) für alle Defenses. Weicht sein Scoring
-  vom Liga-Scoring der jüngsten gespeicherten Woche ab (rawdata.Season.latest_settings – ESPN rechnet nach einer
-  Scoring-Änderung auch gespielte Wochen neu), warnt das Modul und rechnet weiter (Datei löschen, der Wochenabruf holt
-  sie neu; Befund Stat 105, 08.12.2026).
+  (espn_fetch.positions_scoring) vom Liga-Scoring der jüngsten gespeicherten Woche ab (rawdata.Season.latest_settings
+  – ESPN rechnet nach einer Scoring-Änderung auch gespielte Wochen neu), warnt das Modul und rechnet weiter; den Auszug
+  holt der Wochenabruf bei geändertem Scoring selbst neu (espn_fetch.check_prior_scoring; Befund Stat 105, 08.12.2026).
 F > 1 heißt: Gegen diese Defense holen Spieler der Position mehr Punkte als im Schnitt (gutes Matchup für den
 Spieler). Position gegen Defense, kein Einzelduell. ESPNs positionalRatings dienen nur als Test (Vorwochenstand).
 D/ST bleibt im D/ST-Modul; player_mu nimmt für D/ST dessen Faktoren. Keine Zwischenstände: jeder Lauf rechnet neu.
@@ -21,8 +21,6 @@ Schwacher Hinweis: Z je Position hält sich von Jahr zu Jahr kaum (Korrelation 2
 F sagt die nächsten Spiele kaum besser voraus als 1,00 (K 2025 gar nicht). Keine Auslöser-Fähnchen; die Formel bleibt die Saison
 über fest, Rückschau nach W17 (Analyse und Beschluss Stephan 30.09.2026: docs/auftraege/ausloeser_analyse_2026-09-30.md).
 """
-
-from decimal import Decimal
 
 import dst
 import espn_fetch as ef
@@ -90,13 +88,6 @@ def pool_games(pools: dict[int, list], nfl: dict[int, rawdata.NflTeam]) -> tuple
     return {pos: {d: dict(sorted(w.items())) for d, w in sorted(g.items())} for pos, g in games.items()}, warnings
 
 
-def scoring_points(settings: dict) -> dict[str, Decimal]:
-    """statId (Text) → Punkte des Liga-Scorings ohne Overrides (espn_fetch.scoring_table), für den Abgleich mit dem
-    Auszug des Vorjahrs. Der Auszug speichert nur diese Grundpunkte, Overrides vergleicht der Abgleich deshalb nicht;
-    es gibt sie bisher nur für den D/ST-Slot, und der Auszug rechnet QB bis K."""
-    return {str(stat): points for stat, (points, _) in ef.scoring_table(settings).items()}
-
-
 # ---------------------------------------------------------------- Einstieg
 
 def compute_matchup(ssn: rawdata.Season, weeks: list[int], ab_woche: int | None = None) -> dict:
@@ -127,10 +118,13 @@ def compute_matchup(ssn: rawdata.Season, weeks: list[int], ab_woche: int | None 
         games25, found = prior_games(extract, prior_nfl)
         warnings += found
         # gegen das Scoring laut jüngstem Wochenabruf, nicht das der Stand-Woche: Auch ein --through-Stand rechnet
-        # mit den Stat-Korrekturen dieses Abrufs, und mSettings von W1–W5 trägt noch das alte Scoring von Stat 105
-        if {k: dec(v) for k, v in extract.get("scoring", {}).items()} != scoring_points(ssn.latest_settings()):
-            warnings.append(f"Liga-Scoring geändert – basis/positionen_{ssn.season - 1}.json löschen, "
-                            f"der Wochenabruf holt sie neu")
+        # mit den Stat-Korrekturen dieses Abrufs, und mSettings von W1–W5 trägt noch das alte Scoring von Stat 105.
+        # Den Auszug selbst gleicht der Wochenabruf mit dem Scoring laut ESPN ab (check_prior_scoring); die Warnung
+        # bleibt für einen gescheiterten Neuabruf oder eine Scoring-Änderung nach dem Abruf der jüngsten Woche
+        if ef.positions_stale(extract, ef.scoring_table(ssn.latest_settings())):
+            warnings.append(f"Liga-Scoring von basis/positionen_{ssn.season - 1}.json und jüngster Woche verschieden – "
+                            "Auszug oder jüngste Woche noch mit altem Scoring (den Auszug gleicht der Wochenabruf "
+                            "selbst ab)")
     else:
         source, games25 = "ligamittel", {pos: {} for pos in POSITIONS}
     z25 = {pos: dst.means(games25[pos]) for pos in POSITIONS}
