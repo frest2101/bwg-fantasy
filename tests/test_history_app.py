@@ -271,11 +271,14 @@ def test_hoechstes_einzelspiel_verifiziert(hist):
 
 
 def test_spiele_status(hist):
-    assert len(hist["spiele"]) == 8
+    """Acht Screenshot-Spiele mit Endstand (seit 04.10.2026, 2018–2022 laut nfl.com-Export) und seit 09.12.2026 sechs
+    Spiele aus der zweiten nfl.com-Auskunft: drei mit Endstand, drei partial (Punkte des Gegners fehlen, None)."""
+    assert len(hist["spiele"]) == 14
     for g in hist["spiele"]:
         assert g["rekordfaehig"] == (g["status"] == "final")
-    # seit 04.10.2026 führt Notion alle acht Screenshot-Spiele mit Endstand (2018–2022 laut nfl.com-Export)
-    assert all(g["status"] == "final" for g in hist["spiele"])
+        assert (g["pts_a"] is None or g["pts_b"] is None) == (g["status"] == "partial")
+    assert sum(g["status"] == "partial" for g in hist["spiele"]) == 3
+    assert all(g["source"] == "DSGVO-Auskunft" and g["season"] >= 2023 for g in hist["spiele"] if g["status"] == "partial")
 
 
 def game(season, pts_a, pts_b, status, week=1, slot_a=1, slot_b=2):

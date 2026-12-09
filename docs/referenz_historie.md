@@ -81,3 +81,22 @@ Grundlage für `tests/test_history_wochen.py`: Umfang der Dateien aus der DSGVO-
 | Wochen 2023–2025 | 51 |
 | Spiele mit Gegner 2016 | 13 |
 | Finale 2024 Hugh Jass | 261,16 |
+
+## Asse's Cowboys Zähler (zweite nfl.com-Auskunft)
+Grundlage für `tests/test_history_wochen.py`: Umfang von `asses_cowboys_2023_2025.csv` aus der zweiten DSGVO-Auskunft von nfl.com (Export 02.12.2026, Konto von Slot 1), beim Import gezählt (09.12.2026); 2023 W16 führt die Auskunft ohne Werte.
+| Größe | Wert |
+|---|---|
+| Wochen 2023–2025 | 50 |
+| Wochen ohne Werte | 2023 W16 |
+| Verglichene Wochen 2018–2022 | 82 |
+
+## Spiele 2023–2025 aus der zweiten nfl.com-Auskunft
+Grundlage für `tests/test_history_wochen.py`: die sechs Spiele mit Slot 1 in `matchups_hist.csv` (Quelle „DSGVO-Auskunft“), wie sie die Notion-DB Matchups seit dem 07.12. und 09.12.2026 führt (Auftrag 09.12.2026); Sieger zuerst, „–“ = Punkte fehlen in der Auskunft (Status partial, nie rekordfähig).
+| Saison | Woche | Runde | Sieger | Verlierer | Punkte Sieger | Punkte Verlierer | Status |
+|---|---|---|---|---|---|---|---|
+| 2023 | 8 | Regular Season | 1 | 2 | 275,17 | 182,83 | final |
+| 2023 | 17 | Final | 1 | 4 | 218,64 | – | partial |
+| 2024 | 8 | Regular Season | 1 | 2 | 241,50 | 227,80 | final |
+| 2024 | 17 | Spiel um Platz 7 | 7 | 1 | – | 211,86 | partial |
+| 2025 | 8 | Regular Season | 2 | 1 | 303,86 | 208,50 | final |
+| 2025 | 17 | Spiel um Platz 3 | 1 | 8 | 163,20 | – | partial |
