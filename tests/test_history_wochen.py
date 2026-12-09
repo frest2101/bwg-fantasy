@@ -1,5 +1,6 @@
-"""Tests Wochen 2018–2022 aus der DSGVO-Auskunft von nfl.com (data/history, scripts/nfl_export.py, history.compute_history → wochen)
-und Wochen von Hugh Jass 2015–2017 und 2023–2025 aus der DSGVO-Auskunft von Disney (scripts/disney_export.py).
+"""Tests Wochen 2018–2022 aus der DSGVO-Auskunft von nfl.com (data/history, scripts/nfl_export.py, history.compute_history → wochen),
+Wochen von Hugh Jass 2015–2017 und 2023–2025 aus der DSGVO-Auskunft von Disney (scripts/disney_export.py) und Wochen
+von Asse's Cowboys 2023–2025 samt sechs Spielen aus der zweiten nfl.com-Auskunft (scripts/nfl_export_slot1.py).
 
 Die Rohdateien liegen nicht im Repo; geprüft werden die abgeleiteten Dateien gegen team_seasons.csv, gegen
 docs/referenz_historie.md und auf innere Stimmigkeit, dazu der Datenschutz aller Dateien in data/history.
@@ -306,7 +307,7 @@ def test_hugh_jass_zaehler_wie_referenz():
 
 def test_hugh_jass_screenshot_finale_2024_wie_auskunft():
     """Finale 2024 laut Disney-Auskunft 261,16 (der Screenshot zeigte 261,17); matchups_hist.csv führt den Endstand."""
-    shot = next(m for m in rows("matchups_hist.csv") if (m["season"], m["week"]) == ("2024", "17"))
+    shot = next(m for m in rows("matchups_hist.csv") if (m["season"], m["week"], m["round"]) == ("2024", "17", "Final"))
     w17 = next(r for r in HJ["hugh_jass_2023_2025.csv"] if (r["season"], r["week"]) == ("2024", "17"))
     assert (shot["slot_a"], shot["pts_a"], w17["phase"], w17["pts"]) == ("2", "261.16", "PO", "261.16")
 
@@ -315,6 +316,108 @@ def test_hugh_jass_dateien_ohne_ueberschneidung_mit_team_weeks():
     """Die Disney-Auskunft deckt 2018–2022 auch ab, dort vergleicht sie nur der Import mit team_weeks.csv; keine
     Hugh-Jass-Datei führt eine Saison von team_weeks.csv ein zweites Mal."""
     assert not {int(r["season"]) for rs_ in HJ.values() for r in rs_} & set(SAISONS)
+
+
+# ---------------------------------------------------------------- Asse's Cowboys 2023–2025 (zweite nfl.com-Auskunft)
+
+AC = rows("asses_cowboys_2023_2025.csv")
+AC_LUECKE = {(2023, 16)}                                      # Woche ohne Werte in der Auskunft
+DUELLE = {("2023", "8"), ("2024", "8"), ("2025", "8")}        # Hugh Jass gegen Asse's Cowboys (Notion-DB Matchups)
+QUELLE_2 = "DSGVO-Auskunft"
+
+
+def test_asses_kopf_vermerkt_umfang_quelle_luecke_und_gegenprobe():
+    head = kopf("asses_cowboys_2023_2025.csv")
+    assert head.startswith("# Umfang: nur Asse's Cowboys (Slot 1)") and "zweite DSGVO-Auskunft nfl.com" in head
+    assert "2023 W16 fehlt" in head and "Gegenprobe" in head and "82 Wochen" in head
+
+
+@pytest.mark.parametrize("season", (2023, 2024, 2025))
+def test_asses_wochen_wie_saisonwerte(season):
+    """Regular Season wie team_seasons.csv (PF, PA, W-L, Ergebnis aus den Punkten, All-Play über 9 Vergleiche), danach
+    die Playoff-Wochen nur mit Punkten und Bank; 2023 W16 fehlt."""
+    mine = [r for r in AC if int(r["season"]) == season]
+    n = RS_GAMES[season]
+    weeks = [w for w in range(1, n + 4) if (season, w) not in AC_LUECKE]
+    assert [int(r["week"]) for r in mine] == weeks
+    assert [r["phase"] for r in mine] == ["RS"] * n + ["PO"] * (len(weeks) - n)
+    assert {r["slot"] for r in mine} == {"1"} and all(r["pts"] and r["bench_pts"] for r in mine)
+    rs, po = mine[:n], mine[n:]
+    t = TS[(season, 1)]
+    assert sum(Decimal(r["pts"]) for r in rs) == Decimal(t["pf"])
+    assert sum(Decimal(r["pts_against"]) for r in rs) == Decimal(t["pa"])
+    assert (sum(r["result"] == "W" for r in rs), sum(r["result"] == "L" for r in rs)) == (int(t["w"]), int(t["l"]))
+    for r in rs:
+        assert r["result"] == ("W" if Decimal(r["pts"]) > Decimal(r["pts_against"]) else "L")
+        assert int(r["allplay_w"]) + int(r["allplay_l"]) + int(r["allplay_t"]) == 9
+    assert all(r["pts_against"] == r["allplay_w"] == r["allplay_l"] == r["allplay_t"] == r["opponent_slot"]
+               == r["result"] == "" for r in po)
+
+
+def test_asses_zaehler_wie_referenz():
+    """Umfang wie die Referenz; die verglichenen Wochen 2018–2022 (im Dateikopf genannt) = Wochen von Slot 1 in
+    team_weeks.csv."""
+    ref = dict(table("Asse's Cowboys Zähler"))
+    assert len(AC) == int(ref["Wochen 2023–2025"])
+    assert ref["Wochen ohne Werte"] == ", ".join(f"{s} W{w}" for s, w in sorted(AC_LUECKE))
+    n = int(ref["Verglichene Wochen 2018–2022"])
+    assert n == sum(w["slot"] == "1" for w in WEEKS)
+    assert f"alle {n} Wochen wie team_weeks.csv" in kopf("asses_cowboys_2023_2025.csv")
+
+
+def test_duelle_mit_hugh_jass():
+    """Je W8 2023–2025 sind die Punkte des einen die PA des anderen (beide Richtungen), in keiner anderen Woche auch nur
+    eine Richtung; hugh_jass_2023_2025.csv führt genau dort Slot 1 als Gegner, asses_cowboys_2023_2025.csv Slot 2."""
+    hj = {(r["season"], r["week"]): r for r in HJ["hugh_jass_2023_2025.csv"] if r["phase"] == "RS"}
+    either = set()
+    for r in AC:
+        if r["phase"] != "RS":
+            continue
+        key, h = (r["season"], r["week"]), hj[(r["season"], r["week"])]
+        fwd, back = r["pts"] == h["pts_against"], h["pts"] == r["pts_against"]
+        if fwd or back:
+            either.add(key)
+            assert fwd and back, key
+    assert either == DUELLE
+    assert {(r["season"], r["week"]): r["opponent_slot"] for r in HJ["hugh_jass_2023_2025.csv"] if r["opponent_slot"]} \
+        == {key: "1" for key in DUELLE}
+    assert {(r["season"], r["week"]): r["opponent_slot"] for r in AC if r["opponent_slot"]} == {key: "2" for key in DUELLE}
+
+
+@pytest.mark.parametrize("row", table("Spiele 2023–2025 aus der zweiten nfl.com-Auskunft"), ids=lambda r: f"{r[0]}-W{r[1]}")
+def test_spiele_der_zweiten_auskunft_wie_referenz(row):
+    """Die sechs Spiele wie in der Notion-DB Matchups: Sieger zuerst, Punkte (leer, wo die Auskunft keine hat), Status."""
+    season, week, round_, winner, loser, pts_w, pts_l, status = row
+    hits = [m for m in rows("matchups_hist.csv") if (m["season"], m["week"], m["round"]) == (season, week, round_)
+            and {m["slot_a"], m["slot_b"]} == {winner, loser}]
+    assert len(hits) == 1
+    m = hits[0]
+    assert (m["slot_a"], m["slot_b"], m["winner_slot"], m["status"], m["source"]) == (winner, loser, winner, status,
+                                                                                         QUELLE_2)
+    assert (m["pts_a"], m["pts_b"]) == tuple("" if p == "–" else f"{num(p):.2f}" for p in (pts_w, pts_l))
+
+
+def test_spiele_der_zweiten_auskunft_wie_wochen_und_endplaetze():
+    """Punkte von Slot 1 wie in asses_cowboys_2023_2025.csv (Regular Season auch die PA); in W17 ergeben die Endplätze
+    beider Teams ein Platzierungsspiel, das der bessere gewonnen hat."""
+    games = [m for m in rows("matchups_hist.csv") if m["source"] == QUELLE_2]
+    assert len(games) == 6
+    week = {(r["season"], r["week"]): r for r in AC}
+    runde = {1: "Final", 3: "Spiel um Platz 3", 7: "Spiel um Platz 7"}
+    for m in games:
+        w = week[(m["season"], m["week"])]
+        mine, other = ("a", "b") if m["slot_a"] == "1" else ("b", "a")
+        assert m[f"pts_{mine}"] == w["pts"]
+        if m["round"] == "Regular Season":
+            assert (m["status"], m[f"pts_{other}"]) == ("final", w["pts_against"])
+        else:
+            place = {s: int(TS[(int(m["season"]), int(m[f"slot_{s}"]))]["final_rank"]) for s in ("a", "b")}
+            assert place["b"] == place["a"] + 1 and runde[place["a"]] == m["round"]
+            assert (m["status"], m[f"pts_{other}"], int(m["week"])) == ("partial", "", RS_GAMES[int(m["season"])] + 3)
+
+
+def test_asses_und_hugh_jass_ohne_ueberschneidung_mit_team_weeks():
+    assert not {int(r["season"]) for r in AC} & set(SAISONS)
 
 
 # ---------------------------------------------------------------- Datenschutz (Repo öffentlich)
@@ -332,7 +435,10 @@ ERLAUBTE_SPALTEN = {
     "games.csv": {"season", "week", "round", "slot_a", "slot_b", "pts_a", "pts_b", "winner_slot", "herleitung"},
     "hugh_jass_2015_2017.csv": {"season", "week", "phase", "slot", "pts", "bench_pts", "pts_against", "opponent_slot",
                                 "result"},
-    "hugh_jass_2023_2025.csv": {"season", "week", "phase", "slot", "pts", "bench_pts", "pts_against", "result"},
+    "hugh_jass_2023_2025.csv": {"season", "week", "phase", "slot", "pts", "bench_pts", "pts_against", "opponent_slot",
+                                "result"},
+    "asses_cowboys_2023_2025.csv": {"season", "week", "phase", "slot", "pts", "bench_pts", "pts_against", "allplay_w",
+                                    "allplay_l", "allplay_t", "opponent_slot", "result"},
     "rekorde.csv": {"id", "kategorie", "rekord", "wert", "details", "quelle", "ableitbar", "verifiziert", "slots",
                     "saisons"},
 }
@@ -350,6 +456,15 @@ def test_data_history_nur_bekannte_dateien_und_spalten():
             lines = list(csv.reader(line for line in f if not line.startswith("#")))
         assert set(lines[0]) <= allowed, name
         assert all(len(line) == len(lines[0]) for line in lines), name   # kein Zusatzfeld hinter der letzten Spalte
+
+
+def test_matchups_hist_nur_bekannte_quellen_und_status():
+    """Positivliste der Werte in matchups_hist.csv: Quelle Screenshot (Notion) oder DSGVO-Auskunft (zweite nfl.com-
+    Auskunft, seit 09.12.2026), Status final, partial oder live; Punkte fehlen nur bei partial/live."""
+    games = rows("matchups_hist.csv")
+    assert {m["source"] for m in games} == {"Screenshot", "DSGVO-Auskunft"}
+    assert {m["status"] for m in games} <= {"final", "partial", "live"}
+    assert all(m["pts_a"] and m["pts_b"] for m in games if m["status"] == "final")
 
 
 def test_data_history_ohne_mail_und_ids():
@@ -390,7 +505,7 @@ def wochen():
 def test_wochen_in_compute_history(wochen):
     """Ein Einstieg (Stephan 03.10.2026): die Wochen stehen in compute_history unter „wochen“."""
     assert set(wochen) == {"saisons", "spiele", "ohne_gegner", "schnitt", "h2h", "rekorde", "allplay",
-                           "hugh_jass_2015_2017", "hugh_jass_2023_2025"}
+                           "hugh_jass_2015_2017", "hugh_jass_2023_2025", "asses_cowboys_2023_2025"}
 
 
 def test_ligaschnitt_je_woche(wochen):
@@ -528,6 +643,15 @@ def test_hugh_jass_und_saisons_in_der_ausgabe(wochen):
         assert set(hj[0]) == {"season", "week", "phase", "slot", "pf", "bench", "pa", "opponent_id", "result"}
         assert all((w["pa"] is None) == (w["result"] is None) == (w["phase"] == "PO") for w in hj)
     assert sum(w["opponent_id"] is not None for w in wochen["hugh_jass_2015_2017"]) == RS_GAMES[2016]
+    assert [(w["season"], w["week"], w["opponent_id"]) for w in wochen["hugh_jass_2023_2025"] if w["opponent_id"]] == \
+        [(2023, 8, 1), (2024, 8, 1), (2025, 8, 1)]
+    ac = wochen["asses_cowboys_2023_2025"]
+    assert len(ac) == len(AC) and {w["slot"] for w in ac} == {1}
+    assert set(ac[0]) == {"season", "week", "phase", "slot", "pf", "bench", "pa", "opponent_id", "result", "allplay_w",
+                          "allplay_l", "allplay_t"}
+    assert all((w["pa"] is None) == (w["result"] is None) == (w["allplay_w"] is None) == (w["phase"] == "PO") for w in ac)
+    assert [(w["season"], w["week"], w["opponent_id"]) for w in ac if w["opponent_id"]] == \
+        [(2023, 8, 2), (2024, 8, 2), (2025, 8, 2)]
     assert wochen["saisons"] == list(SAISONS)
     assert {e["season"] for phase in wochen["rekorde"].values() for entries in phase.values() for e in entries} <= \
         set(SAISONS)

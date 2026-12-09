@@ -11,15 +11,18 @@ nie ins Repo, auch nicht der Name des ZIP.
 - Regular Season (Wochen 1 … rs_games laut seasons.csv): Punkte, Bank, PA = Differenz der kumulierten „Season points
   against“ zur Vorwoche (nie negativ), Ergebnis aus der Änderung der Bilanz „Record W-L-T“ (muss zur Spalte Result
   und zu den Punkten passen), Gegner nur, wo die Auskunft ihn nennt (nur 2016; ein Gegner außerhalb 2015–2017 bricht
-  ab, weil die Datei 2023–2025 keine Spalte dafür hat und 2018–2022 games.csv gilt), über den Teamnamen der Saison
-  in team_seasons.csv. Die Gegner 2016 sind nicht gegengeprüft (siehe KOPF_ALT).
+  ab, weil 2018–2022 games.csv gilt und 2023–2025 nur belegte Spiele einen Gegner setzen), über den Teamnamen der
+  Saison in team_seasons.csv. Die Gegner 2016 sind nicht gegengeprüft (siehe KOPF_ALT). 2023–2025 steht der Gegner nur
+  in den Wochen, für die matchups_hist.csv ein Spiel der Regular Season mit Endstand führt (seit 09.12.2026 die drei
+  Duelle mit Asse's Cowboys aus der zweiten nfl.com-Auskunft, scripts/nfl_export_slot1.py); Punkte und PA dieser Spiele
+  prüft check_screenshots gegen diese Auskunft.
 - Playoff-Wochen (die drei Wochen danach, Phase PO wie in team_weeks.csv): nur Punkte und Bank – die Auskunft nennt
   weder Gegner noch Ergebnis, ein Bye in Runde 1 hat ebenfalls Punkte. Eine leere Woche dahinter (2016 W17 in einer
   Saison mit 16 Fantasy-Wochen) fällt weg.
 - Prüfungen, Abbruch bei jeder Abweichung: je Saison Σ PF und letzte kumulierte PA = pf/pa und W-L = w/l in
   team_seasons.csv; 2018–2022 jede Woche wie team_weeks.csv (Punkte, Bank, Phase, Ergebnis) und die PA wie games.csv;
-  jedes Screenshot-Spiel von Hugh Jass in matchups_hist.csv mit den Punkten der Auskunft (in der Regular Season auch
-  die PA).
+  jedes Spiel von Hugh Jass in matchups_hist.csv (Screenshots, zweite nfl.com-Auskunft) mit den Punkten der Auskunft
+  (in der Regular Season auch die PA).
 - hugh_jass_2023_2025.csv schreibt seit dem 18.11.2026 dieses Skript (vorher nfl_export.py aus Snapshots ohne Bank
   und Playoffs). Beim Erstimport stimmte die Regular Season in allen 42 Wochen mit der Snapshot-Datei überein (PF,
   PA, Ergebnis). Seitdem halten die beiden --check-Läufe die Auskünfte zusammen: dieses Skript prüft Datei =
@@ -60,7 +63,8 @@ REGULAR = "Regular Season"
 
 DATEI_ALT, DATEI_NEU = "hugh_jass_2015_2017.csv", "hugh_jass_2023_2025.csv"
 SPALTEN_ALT = ("season", "week", "phase", "slot", "pts", "bench_pts", "pts_against", "opponent_slot", "result")
-SPALTEN_NEU = ("season", "week", "phase", "slot", "pts", "bench_pts", "pts_against", "result")
+SPALTEN_NEU = ("season", "week", "phase", "slot", "pts", "bench_pts", "pts_against", "opponent_slot", "result")
+FINAL = "final"
 QUELLE = (
     "# Quelle: DSGVO-Auskunft Disney (Lieferung 18.11.2026), nfl/weekly_scores.csv: Punkte und Bank je Woche, PA als",
     "# Differenz der kumulierten Season points against, Ergebnis aus der Bilanzänderung.",
@@ -75,8 +79,9 @@ KOPF_ALT = (
     "# Alt-Scoring 2015–2017: nie mit den Werten ab 2018 (BWG-Scoring) oder ab 2026 (ESPN) mischen.",
 )
 KOPF_NEU = (
-    "# Umfang: nur Hugh Jass (Slot 2) 2023–2025; Regular Season (Phase RS, je 14 Wochen) mit PA und Ergebnis, ohne",
-    "# Gegner; Playoff-Wochen 15–17 (Phase PO) nur mit Punkten und Bank, ohne Gegner und Ergebnis. Ohne All-Play.",
+    "# Umfang: nur Hugh Jass (Slot 2) 2023–2025; Regular Season (Phase RS, je 14 Wochen) mit PA und Ergebnis, Gegner",
+    "# (opponent_slot) nur je W8 gegen Asse's Cowboys (Spiel mit Endstand in matchups_hist.csv, zweite nfl.com-Auskunft);",
+    "# Playoff-Wochen 15–17 (Phase PO) nur mit Punkten und Bank, ohne Gegner und Ergebnis. Ohne All-Play.",
     *QUELLE,
     "# Gegenprobe: Die Snapshots der nfl.com-Auskunft (Export 24.09.2026) ergeben in allen 42 Wochen der Regular Season",
     "# dieselben PF, PA und Ergebnisse (scripts/nfl_export.py --check).",
@@ -245,16 +250,22 @@ def check_team_weeks(wochen: dict[int, list[dict]], team_weeks: list[dict], game
 
 
 def check_gegner(wochen: dict[int, list[dict]]) -> None:
-    """Gegner nur 2015–2017: Die Datei 2023–2025 hat keine Spalte dafür (er ginge still verloren), und 2018–2022 gelten
-    die Paarungen aus games.csv."""
+    """Gegner aus der Auskunft nur 2015–2017: 2018–2022 gelten die Paarungen aus games.csv, und 2023–2025 setzen nur
+    belegte Spiele aus matchups_hist.csv einen Gegner (gegner_aus_spielen) – einer aus der Auskunft wäre ungeprüft."""
     for season, mine in wochen.items():
         if season not in ALT and any(w["opponent_slot"] is not None for w in mine):
             raise ImportFehler(f"{season}: Gegner in der Auskunft, vorgesehen nur 2015–2017")
 
 
 def check_screenshots(wochen: dict[int, list[dict]], screenshots: list[dict]) -> None:
-    """Jedes Screenshot-Spiel von Hugh Jass: dessen Punkte wie in der Auskunft, in der Regular Season auch die PA."""
+    """Jedes Spiel von Hugh Jass in matchups_hist.csv (Screenshots, zweite nfl.com-Auskunft): dessen Punkte wie in der
+    Auskunft, in der Regular Season auch die PA. Fehlen die Punkte von Hugh Jass (oder in der Regular Season die des
+    Gegners), zählt das als Abweichung; in den Playoffs dürfen die Punkte des Gegners fehlen (Status partial)."""
     by_key = {(s, w["week"]): w for s, mine in wochen.items() for w in mine}
+
+    def same(text: str, value) -> bool:
+        return text != "" and value is not None and Decimal(text) == value
+
     for m in screenshots:
         slots = (int(m["slot_a"]), int(m["slot_b"]))
         if SLOT not in slots:
@@ -262,8 +273,20 @@ def check_screenshots(wochen: dict[int, list[dict]], screenshots: list[dict]) ->
         season, week = int(m["season"]), int(m["week"])
         w = by_key.get((season, week))
         mine, other = (m["pts_a"], m["pts_b"]) if slots[0] == SLOT else (m["pts_b"], m["pts_a"])
-        if w is None or Decimal(mine) != w["pts"] or (w["phase"] == RS and Decimal(other) != w["pts_against"]):
-            raise ImportFehler(f"Screenshot-Spiel {season} W{week}: Punkte weichen von der Auskunft ab")
+        if w is None or not same(mine, w["pts"]) or (w["phase"] == RS and not same(other, w["pts_against"])):
+            raise ImportFehler(f"Spiel {season} W{week} in matchups_hist.csv: Punkte weichen von der Auskunft ab")
+
+
+def gegner_aus_spielen(wochen: dict[int, list[dict]], spiele: list[dict]) -> None:
+    """2023–2025: Gegner der Regular-Season-Wochen, für die matchups_hist.csv ein Spiel mit Endstand führt (seit
+    09.12.2026 je W8 das Duell mit Asse's Cowboys aus der zweiten nfl.com-Auskunft). Läuft nach check_screenshots, das
+    Punkte und PA dieser Spiele gegen die Auskunft geprüft hat."""
+    by_key = {(s, w["week"]): w for s in NEU for w in wochen[s] if w["phase"] == RS}
+    for m in spiele:
+        slots = (int(m["slot_a"]), int(m["slot_b"]))
+        key = (int(m["season"]), int(m["week"]))
+        if SLOT in slots and m["status"] == FINAL and m["round"] == REGULAR and key in by_key:
+            by_key[key]["opponent_slot"] = slots[1] if slots[0] == SLOT else slots[0]
 
 
 # ---------------------------------------------------------------- Schreiben
@@ -298,7 +321,9 @@ def build(source: Path) -> dict[str, str]:
     check_gegner(wochen)
     check_saisons(wochen, seasons_rows)
     check_team_weeks(wochen, read_csv(history / "team_weeks.csv"), read_csv(history / "games.csv"))
-    check_screenshots(wochen, read_csv(history / "matchups_hist.csv"))
+    spiele = read_csv(history / "matchups_hist.csv")
+    check_screenshots(wochen, spiele)
+    gegner_aus_spielen(wochen, spiele)
     return {
         DATEI_ALT: to_csv(SPALTEN_ALT, [w for s in ALT for w in wochen[s]], KOPF_ALT),
         DATEI_NEU: to_csv(SPALTEN_NEU, [w for s in NEU for w in wochen[s]], KOPF_NEU),

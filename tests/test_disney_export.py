@@ -238,12 +238,34 @@ def test_screenshot_muss_zur_auskunft_passen():
     weeks = {2099: [rs(2099, 1, "100.00", "90.00", "W"), rs(2099, 3, "150.00", None, None, phase="PO")]}
     shot = {"season": "2099", "week": "3", "slot_a": "2", "slot_b": "9", "pts_a": "150.00", "pts_b": "120.00"}
     dx.check_screenshots(weeks, [shot, dict(shot, slot_a="7")])     # Spiel ohne Hugh Jass wird nicht geprüft
-    with pytest.raises(dx.ImportFehler, match="Screenshot-Spiel 2099 W3"):
+    with pytest.raises(dx.ImportFehler, match="Spiel 2099 W3 in matchups_hist.csv"):
         dx.check_screenshots(weeks, [dict(shot, pts_a="150.01")])
+    dx.check_screenshots(weeks, [dict(shot, pts_b="")])              # Playoffs: Punkte des Gegners dürfen fehlen
+    with pytest.raises(dx.ImportFehler, match="W3"):                  # eigene Punkte fehlen → Abbruch, kein Absturz
+        dx.check_screenshots(weeks, [dict(shot, pts_a="")])
     regular = {"season": "2099", "week": "1", "slot_a": "4", "slot_b": "2", "pts_a": "90.00", "pts_b": "100.00"}
     dx.check_screenshots(weeks, [regular])
     with pytest.raises(dx.ImportFehler, match="W1"):                  # in der Regular Season zählt auch die PA
         dx.check_screenshots(weeks, [dict(regular, pts_a="91.00")])
+    with pytest.raises(dx.ImportFehler, match="W1"):
+        dx.check_screenshots(weeks, [dict(regular, pts_a="")])
+
+
+def test_gegner_aus_spielen_mit_endstand(monkeypatch):
+    """Erfundene Werte: 2023–2025 setzt nur ein Spiel der Regular Season mit Endstand in matchups_hist.csv den Gegner;
+    partial, Playoffs und Spiele ohne Hugh Jass nicht."""
+    monkeypatch.setattr(dx, "NEU", (2099,))
+    weeks = {2099: [dict(rs(2099, 1, "100.00", "90.00", "W"), opponent_slot=None),
+                    dict(rs(2099, 2, "80.00", "95.00", "L"), opponent_slot=None),
+                    dict(rs(2099, 3, "70.00", None, None, phase="PO"), opponent_slot=None)]}
+    spiel = {"season": "2099", "week": "1", "round": "Regular Season", "slot_a": "2", "slot_b": "1",
+             "pts_a": "100.00", "pts_b": "90.00", "winner_slot": "2", "status": "final"}
+    dx.gegner_aus_spielen(weeks, [
+        spiel,
+        dict(spiel, week="2", slot_a="5", slot_b="2", winner_slot="5", status="partial"),
+        dict(spiel, week="3", round="Final", slot_a="2", slot_b="6"),
+        dict(spiel, week="2", slot_a="3", slot_b="4", winner_slot="3")])
+    assert [w["opponent_slot"] for w in weeks[2099]] == [1, None, None]
 
 
 def test_main_schreibt_und_prueft(tmp_path, monkeypatch, capsys):

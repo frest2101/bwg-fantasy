@@ -3,7 +3,8 @@ Wochen 2018–2022 (H2H, Wochenrekorde, All-Play).
 
 Quelle ist der einmalige Notion-Export unter data/history/*.csv (ohne Manager, siehe dortige README), für die Wochen
 2018–2022 die DSGVO-Auskunft von nfl.com (scripts/nfl_export.py), für die Wochen von Hugh Jass 2015–2017 und 2023–2025
-die DSGVO-Auskunft von Disney (scripts/disney_export.py).
+die DSGVO-Auskunft von Disney (scripts/disney_export.py), für die Wochen von Asse's Cowboys 2023–2025 eine zweite
+nfl.com-Auskunft (scripts/nfl_export_slot1.py).
 Schlüssel ist der Franchise-Slot 1–10 (= mTeam-ID). Punkte als ungerundete Decimal, gerundet wird erst beim Export.
 
 Ära: Alt-Scoring 2015–2017 ergibt deutlich weniger Punkte als das BWG-Scoring ab 2018; die Regular Season hatte
@@ -183,7 +184,8 @@ def derived_records(ts: list[dict]) -> list[dict]:
 
 
 def games(matchups: list[dict], ts: list[dict]) -> list[dict]:
-    """Die belegten Einzelspiele vor 2026 mit Teamnamen der Saison; rekordfähig nur mit Status final."""
+    """Die belegten Einzelspiele vor 2026 mit Teamnamen der Saison; rekordfähig nur mit Status final. Fehlende Punkte
+    (Status partial: Sieger belegt, Punkte einer Seite nicht) als None."""
     names = {(t["season"], t["slot"]): t["team_name"] for t in ts}
     result = []
     for m in matchups:
@@ -191,8 +193,8 @@ def games(matchups: list[dict], ts: list[dict]) -> list[dict]:
         slot_a, slot_b = int(m["slot_a"]), int(m["slot_b"])
         result.append({
             "season": season, "week": int(m["week"]), "round": m["round"],
-            "slot_a": slot_a, "name_a": names.get((season, slot_a)), "pts_a": dec(m["pts_a"]),
-            "slot_b": slot_b, "name_b": names.get((season, slot_b)), "pts_b": dec(m["pts_b"]),
+            "slot_a": slot_a, "name_a": names.get((season, slot_a)), "pts_a": dec(m["pts_a"]) if m["pts_a"] else None,
+            "slot_b": slot_b, "name_b": names.get((season, slot_b)), "pts_b": dec(m["pts_b"]) if m["pts_b"] else None,
             "winner_slot": int(m["winner_slot"]), "status": m["status"], "source": m["source"] or None,
             "rekordfaehig": m["status"] == FINAL,
         })
@@ -212,7 +214,8 @@ def kuratierte_rekorde(rows: list[dict]) -> list[dict]:
 
 def record_games(export: list[dict], matchups: list[dict], ts: list[dict]) -> list[dict]:
     """Spiele für das höchste Einzelspiel: für die Saisons des nfl.com-Exports dessen Endstände (games.csv, final),
-    für alle übrigen Saisons die Screenshot-Spiele aus matchups_hist.csv – nie beide für dieselbe Saison."""
+    für alle übrigen Saisons die Spiele aus matchups_hist.csv (Screenshots, seit 09.12.2026 auch die Duelle aus der
+    zweiten nfl.com-Auskunft; rekordfähig nur mit Status final) – nie beide für dieselbe Saison."""
     covered = {int(g["season"]) for g in export}
     return games([dict(g, status=FINAL, source=EXPORT_QUELLE) for g in export]
                  + [m for m in matchups if int(m["season"]) not in covered], ts)
@@ -244,16 +247,18 @@ def top_game(game_list: list[dict], ts: list[dict]) -> dict | None:
 # ---------------------------------------------------------------- Wochen 2018–2022 (nfl.com-Export)
 # Quelle: DSGVO-Auskunft nfl.com, einmalig importiert mit scripts/nfl_export.py (data/history/README.md). Eigene
 # Statistik der nfl.com-Ära: nie mit den Rekorden der ESPN-Saisons ab 2026 mischen (Statistik-Neustart, Scoring seit
-# 18.09.2026 anders). In compute_history unter „wochen“. Dazu die Wochen nur von Hugh Jass 2015–2017 und 2023–2025
-# (DSGVO-Auskunft Disney, scripts/disney_export.py): eigene Listen, nie in H2H, Rekorde oder All-Play, die App zeigt
-# sie nicht (nur ein Team; 2015–2017 im Alt-Scoring).
+# 18.09.2026 anders). In compute_history unter „wochen“. Dazu die Wochen nur eines Teams (Teildaten): Hugh Jass
+# 2015–2017 und 2023–2025 (DSGVO-Auskunft Disney, scripts/disney_export.py) und Asse's Cowboys 2023–2025 (zweite
+# nfl.com-Auskunft, scripts/nfl_export_slot1.py): eigene Listen, nie in H2H, Rekorde oder All-Play, die App zeigt sie
+# nicht (nur ein Team; 2015–2017 im Alt-Scoring).
 
 RS, PO = "RS", "PO"
 REGULAR = "Regular Season"
 WOCHEN_REKORDE = ("hoechster_score", "niedrigster_score", "groesster_sieg", "knappstes_ergebnis", "hoechste_bank")
 TOP_N = 5
-# Schlüssel in compute_history › wochen → Datei in data/history
-HUGH_JASS_DATEIEN = {"hugh_jass_2015_2017": "hugh_jass_2015_2017.csv", "hugh_jass_2023_2025": "hugh_jass_2023_2025.csv"}
+# Teildaten: Schlüssel in compute_history › wochen → Datei in data/history
+TEIL_DATEIEN = {"hugh_jass_2015_2017": "hugh_jass_2015_2017.csv", "hugh_jass_2023_2025": "hugh_jass_2023_2025.csv",
+                "asses_cowboys_2023_2025": "asses_cowboys_2023_2025.csv"}
 
 
 def read_commented(name: str) -> list[dict]:
@@ -401,14 +406,22 @@ def wochen_schnitt(weeks: list[dict]) -> list[dict]:
     return [{"season": s, "week": wk, "ligaschnitt": sum(p, ZERO) / len(p)} for (s, wk), p in sorted(pts.items())]
 
 
-def hugh_jass_wochen(rows: list[dict]) -> list[dict]:
-    """hugh_jass_*.csv typisiert (nur Slot 2): je Woche Phase, Punkte und Bank; in der Regular Season PA und Ergebnis,
-    der Gegner nur, wo die Quelle ihn nennt (2016); in den Playoff-Wochen ohne PA, Gegner und Ergebnis (None)."""
-    return [{"season": int(r["season"]), "week": int(r["week"]), "phase": r["phase"], "slot": int(r["slot"]),
+def teil_wochen(rows: list[dict]) -> list[dict]:
+    """Teildaten (hugh_jass_*.csv, asses_cowboys_2023_2025.csv) typisiert, je Datei ein Slot: je Woche Phase, Punkte
+    und Bank; in der Regular Season PA und Ergebnis, der Gegner nur, wo die Datei ihn führt (Hugh Jass 2016, je W8
+    2023–2025 das Duell Hugh Jass–Asse's Cowboys); in den Playoff-Wochen ohne PA, Gegner und Ergebnis (None). Führt die Datei All-Play (Asse's Cowboys),
+    dazu allplay_w/l/t (Playoffs None)."""
+    result = []
+    for r in rows:
+        w = {"season": int(r["season"]), "week": int(r["week"]), "phase": r["phase"], "slot": int(r["slot"]),
              "pf": dec(r["pts"]), "bench": dec(r["bench_pts"]),
              "pa": dec(r["pts_against"]) if r["pts_against"] else None,
              "opponent_id": int(r["opponent_slot"]) if r.get("opponent_slot") else None,
-             "result": r["result"] or None} for r in rows]
+             "result": r["result"] or None}
+        if "allplay_w" in r:
+            w.update({k: _count(r[k]) for k in ("allplay_w", "allplay_l", "allplay_t")})
+        result.append(w)
+    return result
 
 
 # ---------------------------------------------------------------- Einstieg
@@ -420,8 +433,9 @@ def compute_history(ssn: rawdata.Season) -> dict:
     Keine Manager, keine Regeländerungen.
     wochen = nfl.com-Ära 2018–2022: saisons, spiele (Paarungen je Woche), ohne_gegner (Playoff-Wochen ohne Spiel) und
     schnitt (Ligaschnitt je RS-Woche),
-    h2h und rekorde je Phase (RS, PO), allplay je Team-Saison, dazu hugh_jass_2015_2017 und hugh_jass_2023_2025 (nur
-    dieses Team, Regular Season und Playoff-Wochen; Gegner nur 2016; fließen in keine der übrigen Kennzahlen).
+    h2h und rekorde je Phase (RS, PO), allplay je Team-Saison, dazu die Teildaten hugh_jass_2015_2017,
+    hugh_jass_2023_2025 und asses_cowboys_2023_2025 (je nur dieses Team, Regular Season und Playoff-Wochen; fließen in
+    keine der übrigen Kennzahlen).
     """
     rows = ssn.history("team_seasons")
     formats = {int(f["season"]): f for f in ssn.history("seasons")}
@@ -448,6 +462,6 @@ def compute_history(ssn: rawdata.Season) -> dict:
             "h2h": h2h_wochen(sides, sorted({w["slot"] for w in weeks})),
             "rekorde": wochen_rekorde(sides),
             "allplay": allplay_saisons(weeks, ts),
-            **{key: hugh_jass_wochen(read_commented(name)) for key, name in HUGH_JASS_DATEIEN.items()},
+            **{key: teil_wochen(read_commented(name)) for key, name in TEIL_DATEIEN.items()},
         },
     }
