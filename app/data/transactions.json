@@ -184,5 +184,5 @@
 {"id":"4a97b2dd-1913-4d75-86c0-2f6b14136f9c","type":"FREEAGENT","team_id":3,"datum":1796571108015,"periode":13,"items":[{"type":"ADD","player_id":4361432,"name":"Romeo Doubs","from_team_id":0,"to_team_id":3,"in_app":true},{"type":"DROP","player_id":4371733,"name":"Kenny Gainwell","from_team_id":3,"to_team_id":0,"in_app":true}]},
 {"id":"5cf177b2-02af-4d01-8fc4-9a1fa8905333","type":"FREEAGENT","team_id":2,"datum":1796571476677,"periode":13,"items":[{"type":"ADD","player_id":4887558,"name":"Emanuel Wilson","from_team_id":0,"to_team_id":2,"in_app":true},{"type":"DROP","player_id":-16018,"name":"Saints D/ST","from_team_id":2,"to_team_id":0,"in_app":true}]}
 ],
-"aufstellungswechsel":{"1":67,"2":57,"3":31,"4":63,"5":70,"6":15,"7":49,"8":81,"9":71,"10":104}
+"aufstellungswechsel":{"1":68,"2":63,"3":31,"4":64,"5":70,"6":15,"7":49,"8":86,"9":71,"10":104}
 }
