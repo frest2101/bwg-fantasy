@@ -194,5 +194,5 @@
 {"id":"a0502a1f-9be0-47b3-bc11-aa61c7321799","type":"FREEAGENT","team_id":8,"datum":1796835922611,"periode":14,"items":[{"type":"ADD","player_id":4869132,"name":"Reggie Virgil","from_team_id":0,"to_team_id":8,"in_app":true},{"type":"DROP","player_id":-16022,"name":"Cardinals D/ST","from_team_id":8,"to_team_id":0,"in_app":true}]},
 {"id":"63163ca5-2679-4fde-bb28-c641242d5556","type":"FREEAGENT","team_id":7,"datum":1796845833558,"periode":14,"items":[{"type":"ADD","player_id":4678008,"name":"Jonathon Brooks","from_team_id":0,"to_team_id":7,"in_app":true},{"type":"DROP","player_id":-16015,"name":"Dolphins D/ST","from_team_id":7,"to_team_id":0,"in_app":true}]}
 ],
-"aufstellungswechsel":{"1":69,"2":63,"3":31,"4":68,"5":73,"6":15,"7":50,"8":86,"9":73,"10":106}
+"aufstellungswechsel":{"1":69,"2":63,"3":31,"4":68,"5":73,"6":15,"7":50,"8":86,"9":73,"10":107}
 }
