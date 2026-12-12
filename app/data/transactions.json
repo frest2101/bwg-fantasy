@@ -197,5 +197,5 @@
 {"id":"603d6213-01d3-486a-8f13-1301ad6035fd","type":"WAIVER","team_id":10,"datum":1796978276323,"periode":14,"items":[{"type":"ADD","player_id":3116407,"name":"Mason Rudolph","from_team_id":0,"to_team_id":10,"in_app":true},{"type":"DROP","player_id":3122840,"name":"Deshaun Watson","from_team_id":10,"to_team_id":0,"in_app":true}]},
 {"id":"1b22cbfe-318a-4f73-88c1-21c8750c5fb0","type":"FREEAGENT","team_id":10,"datum":1796985340268,"periode":14,"items":[{"type":"ADD","player_id":4686422,"name":"Xavier Hutchinson","from_team_id":0,"to_team_id":10,"in_app":true},{"type":"DROP","player_id":3128429,"name":"Courtland Sutton","from_team_id":10,"to_team_id":0,"in_app":true}]}
 ],
-"aufstellungswechsel":{"1":69,"2":63,"3":31,"4":68,"5":76,"6":16,"7":50,"8":86,"9":73,"10":108}
+"aufstellungswechsel":{"1":69,"2":63,"3":31,"4":69,"5":76,"6":16,"7":50,"8":86,"9":73,"10":108}
 }
