@@ -200,5 +200,5 @@
 {"id":"c0bd331d-67df-44c5-b770-a61b084a2d6a","type":"FREEAGENT","team_id":7,"datum":1797413813742,"periode":15,"items":[{"type":"ADD","player_id":3124679,"name":"Jason Sanders","from_team_id":0,"to_team_id":7,"in_app":true},{"type":"DROP","player_id":4362081,"name":"Cameron Dicker","from_team_id":7,"to_team_id":0,"in_app":true}]},
 {"id":"9abf867c-8dbc-467c-bd54-013a201aa798","type":"FREEAGENT","team_id":2,"datum":1797460708638,"periode":15,"items":[{"type":"ADD","player_id":4430871,"name":"Sean Tucker","from_team_id":0,"to_team_id":2,"in_app":true},{"type":"DROP","player_id":4040761,"name":"Devin Singletary","from_team_id":2,"to_team_id":0,"in_app":true}]}
 ],
-"aufstellungswechsel":{"1":76,"2":64,"3":32,"4":71,"5":84,"6":18,"7":51,"8":93,"9":80,"10":108}
+"aufstellungswechsel":{"1":76,"2":64,"3":32,"4":71,"5":84,"6":18,"7":51,"8":93,"9":81,"10":108}
 }
