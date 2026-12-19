@@ -202,5 +202,5 @@
 {"id":"3c196e2c-469c-46d2-b332-3eb6ad95922c","type":"FREEAGENT","team_id":8,"datum":1797571259837,"periode":15,"items":[{"type":"ADD","player_id":4051167,"name":"Parker Romo","from_team_id":0,"to_team_id":8,"in_app":true},{"type":"DROP","player_id":4571557,"name":"Spencer Shrader","from_team_id":8,"to_team_id":0,"in_app":true}]},
 {"id":"b733a83c-c39a-423b-b432-62a0c3ebc498","type":"ROSTER","team_id":8,"datum":1797571377874,"periode":15,"items":[{"type":"DROP","player_id":3068267,"name":"Austin Ekeler","from_team_id":8,"to_team_id":0,"in_app":true}]}
 ],
-"aufstellungswechsel":{"1":76,"2":64,"3":32,"4":71,"5":84,"6":19,"7":51,"8":96,"9":81,"10":120}
+"aufstellungswechsel":{"1":76,"2":64,"3":32,"4":71,"5":85,"6":19,"7":52,"8":96,"9":81,"10":120}
 }
