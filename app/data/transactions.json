@@ -203,5 +203,5 @@
 {"id":"b733a83c-c39a-423b-b432-62a0c3ebc498","type":"ROSTER","team_id":8,"datum":1797571377874,"periode":15,"items":[{"type":"DROP","player_id":3068267,"name":"Austin Ekeler","from_team_id":8,"to_team_id":0,"in_app":true}]},
 {"id":"71d8b93a-28df-4b09-a183-fe65d078ee76","type":"FREEAGENT","team_id":8,"datum":1797722346541,"periode":15,"items":[{"type":"ADD","player_id":4372780,"name":"Tommy Tremble","from_team_id":0,"to_team_id":8,"in_app":true}]}
 ],
-"aufstellungswechsel":{"1":76,"2":64,"3":32,"4":71,"5":85,"6":19,"7":54,"8":96,"9":82,"10":120}
+"aufstellungswechsel":{"1":76,"2":65,"3":32,"4":71,"5":85,"6":19,"7":54,"8":96,"9":82,"10":120}
 }
