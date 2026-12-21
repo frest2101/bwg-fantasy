@@ -1,5 +1,5 @@
 {
-"stand":"2026-12-20T2348Z",
+"stand":"2026-12-21T1114Z",
 "woche":15,
 "einheiten":{"temp":"°C","wind":"km/h","boeen":"km/h","regen_wahrsch":"%","niederschlag":"mm","schnee":"cm"},
 "schwellen":{"wind":25,"boeen":40,"regen_wahrsch":60,"schnee":0},
@@ -15,11 +15,11 @@
 {"id":401873132,"woche":15,"kickoff":"2026-12-20T18:00Z","tbd":false,"heim":"HOU","gast":"JAX","stadion":"NRG Stadium","ort":"Houston, TX","dach":"beweglich","neutral":false,"temp":15.8,"wind":15.0,"boeen":31.7,"regen_wahrsch":73,"niederschlag":6.1,"schnee":0.0,"markierung":[]},
 {"id":401873133,"woche":15,"kickoff":"2026-12-20T18:00Z","tbd":false,"heim":"GB","gast":"MIA","stadion":"Lambeau Field","ort":"Green Bay, WI","dach":"offen","neutral":false,"temp":2.9,"wind":9.4,"boeen":30.6,"regen_wahrsch":23,"niederschlag":0.0,"schnee":0.0,"markierung":[]},
 {"id":401873134,"woche":15,"kickoff":"2026-12-20T18:00Z","tbd":false,"heim":"TB","gast":"NO","stadion":"Raymond James Stadium","ort":"Tampa, FL","dach":"offen","neutral":false,"temp":20.0,"wind":11.2,"boeen":19.4,"regen_wahrsch":0,"niederschlag":0.0,"schnee":0.0,"markierung":[]},
-{"id":401873135,"woche":15,"kickoff":"2026-12-20T21:05Z","tbd":false,"heim":"ARI","gast":"NYJ","stadion":"State Farm Stadium","ort":"Glendale, AZ","dach":"beweglich","neutral":false,"temp":21.2,"wind":3.1,"boeen":8.3,"regen_wahrsch":0,"niederschlag":0.0,"schnee":0.0,"markierung":[]},
-{"id":401873136,"woche":15,"kickoff":"2026-12-20T21:25Z","tbd":false,"heim":"LAR","gast":"DAL","stadion":"SoFi Stadium","ort":"Inglewood, CA","dach":"fest","neutral":false,"temp":21.6,"wind":10.3,"boeen":15.8,"regen_wahrsch":4,"niederschlag":0.0,"schnee":0.0,"markierung":[]},
-{"id":401873137,"woche":15,"kickoff":"2026-12-20T21:25Z","tbd":false,"heim":"LV","gast":"DEN","stadion":"Allegiant Stadium","ort":"Las Vegas, NV","dach":"fest","neutral":false,"temp":15.6,"wind":7.3,"boeen":16.9,"regen_wahrsch":0,"niederschlag":0.0,"schnee":0.0,"markierung":[]},
-{"id":401873138,"woche":15,"kickoff":"2026-12-21T01:20Z","tbd":false,"heim":"MIN","gast":"DET","stadion":"U.S. Bank Stadium","ort":"Minneapolis, MN","dach":"fest","neutral":false,"temp":-0.2,"wind":6.4,"boeen":24.8,"regen_wahrsch":0,"niederschlag":0.0,"schnee":0.0,"markierung":[]},
-{"id":401873139,"woche":15,"kickoff":"2026-12-22T01:15Z","tbd":false,"heim":"KC","gast":"NE","stadion":"GEHA Field at Arrowhead Stadium","ort":"Kansas City, MO","dach":"offen","neutral":false,"temp":13.2,"wind":31.1,"boeen":68.0,"regen_wahrsch":0,"niederschlag":0.0,"schnee":0.0,"markierung":["wind","boeen"]}
+{"id":401873135,"woche":15,"kickoff":"2026-12-20T21:05Z","tbd":false,"heim":"ARI","gast":"NYJ","stadion":"State Farm Stadium","ort":"Glendale, AZ","dach":"beweglich","neutral":false,"temp":21.6,"wind":2.3,"boeen":8.3,"regen_wahrsch":0,"niederschlag":0.0,"schnee":0.0,"markierung":[]},
+{"id":401873136,"woche":15,"kickoff":"2026-12-20T21:25Z","tbd":false,"heim":"LAR","gast":"DAL","stadion":"SoFi Stadium","ort":"Inglewood, CA","dach":"fest","neutral":false,"temp":22.0,"wind":9.7,"boeen":16.2,"regen_wahrsch":3,"niederschlag":0.0,"schnee":0.0,"markierung":[]},
+{"id":401873137,"woche":15,"kickoff":"2026-12-20T21:25Z","tbd":false,"heim":"LV","gast":"DEN","stadion":"Allegiant Stadium","ort":"Las Vegas, NV","dach":"fest","neutral":false,"temp":16.1,"wind":7.8,"boeen":16.9,"regen_wahrsch":0,"niederschlag":0.0,"schnee":0.0,"markierung":[]},
+{"id":401873138,"woche":15,"kickoff":"2026-12-21T01:20Z","tbd":false,"heim":"MIN","gast":"DET","stadion":"U.S. Bank Stadium","ort":"Minneapolis, MN","dach":"fest","neutral":false,"temp":0.1,"wind":6.8,"boeen":25.2,"regen_wahrsch":0,"niederschlag":0.0,"schnee":0.0,"markierung":[]},
+{"id":401873139,"woche":15,"kickoff":"2026-12-22T01:15Z","tbd":false,"heim":"KC","gast":"NE","stadion":"GEHA Field at Arrowhead Stadium","ort":"Kansas City, MO","dach":"offen","neutral":false,"temp":13.3,"wind":32.2,"boeen":69.8,"regen_wahrsch":0,"niederschlag":0.0,"schnee":0.0,"markierung":["wind","boeen"]}
 ],
 "ist":[
 {"id":401872656,"woche":1,"kickoff":"2026-09-10T00:20Z","tbd":false,"heim":"SEA","gast":"NE","stadion":"Lumen Field","ort":"Seattle, WA","dach":"offen","neutral":false,"temp":21.6,"wind":6.3,"boeen":14.0,"niederschlag":0.0,"schnee":0.0,"markierung":[]},
@@ -240,6 +240,10 @@
 {"id":401873131,"woche":15,"kickoff":"2026-12-20T18:00Z","tbd":false,"heim":"TEN","gast":"IND","stadion":"Nissan Stadium","ort":"Nashville, TN","dach":"offen","neutral":false,"temp":14.9,"wind":12.9,"boeen":22.0,"niederschlag":0.0,"schnee":0.0,"markierung":[]},
 {"id":401873132,"woche":15,"kickoff":"2026-12-20T18:00Z","tbd":false,"heim":"HOU","gast":"JAX","stadion":"NRG Stadium","ort":"Houston, TX","dach":"beweglich","neutral":false,"temp":15.8,"wind":15.0,"boeen":31.7,"niederschlag":6.1,"schnee":0.0,"markierung":[]},
 {"id":401873133,"woche":15,"kickoff":"2026-12-20T18:00Z","tbd":false,"heim":"GB","gast":"MIA","stadion":"Lambeau Field","ort":"Green Bay, WI","dach":"offen","neutral":false,"temp":2.9,"wind":9.4,"boeen":30.6,"niederschlag":0.0,"schnee":0.0,"markierung":[]},
-{"id":401873134,"woche":15,"kickoff":"2026-12-20T18:00Z","tbd":false,"heim":"TB","gast":"NO","stadion":"Raymond James Stadium","ort":"Tampa, FL","dach":"offen","neutral":false,"temp":20.0,"wind":11.2,"boeen":19.4,"niederschlag":0.0,"schnee":0.0,"markierung":[]}
+{"id":401873134,"woche":15,"kickoff":"2026-12-20T18:00Z","tbd":false,"heim":"TB","gast":"NO","stadion":"Raymond James Stadium","ort":"Tampa, FL","dach":"offen","neutral":false,"temp":20.0,"wind":11.2,"boeen":19.4,"niederschlag":0.0,"schnee":0.0,"markierung":[]},
+{"id":401873135,"woche":15,"kickoff":"2026-12-20T21:05Z","tbd":false,"heim":"ARI","gast":"NYJ","stadion":"State Farm Stadium","ort":"Glendale, AZ","dach":"beweglich","neutral":false,"temp":21.6,"wind":2.3,"boeen":8.3,"niederschlag":0.0,"schnee":0.0,"markierung":[]},
+{"id":401873136,"woche":15,"kickoff":"2026-12-20T21:25Z","tbd":false,"heim":"LAR","gast":"DAL","stadion":"SoFi Stadium","ort":"Inglewood, CA","dach":"fest","neutral":false,"temp":22.0,"wind":9.7,"boeen":16.2,"niederschlag":0.0,"schnee":0.0,"markierung":[]},
+{"id":401873137,"woche":15,"kickoff":"2026-12-20T21:25Z","tbd":false,"heim":"LV","gast":"DEN","stadion":"Allegiant Stadium","ort":"Las Vegas, NV","dach":"fest","neutral":false,"temp":16.1,"wind":7.8,"boeen":16.9,"niederschlag":0.0,"schnee":0.0,"markierung":[]},
+{"id":401873138,"woche":15,"kickoff":"2026-12-21T01:20Z","tbd":false,"heim":"MIN","gast":"DET","stadion":"U.S. Bank Stadium","ort":"Minneapolis, MN","dach":"fest","neutral":false,"temp":0.1,"wind":6.8,"boeen":25.2,"niederschlag":0.0,"schnee":0.0,"markierung":[]}
 ]
 }
