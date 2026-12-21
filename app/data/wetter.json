@@ -1,5 +1,5 @@
 {
-"stand":"2026-12-21T2027Z",
+"stand":"2026-12-21T2313Z",
 "woche":15,
 "einheiten":{"temp":"°C","wind":"km/h","boeen":"km/h","regen_wahrsch":"%","niederschlag":"mm","schnee":"cm"},
 "schwellen":{"wind":25,"boeen":40,"regen_wahrsch":60,"schnee":0},
@@ -19,7 +19,7 @@
 {"id":401873136,"woche":15,"kickoff":"2026-12-20T21:25Z","tbd":false,"heim":"LAR","gast":"DAL","stadion":"SoFi Stadium","ort":"Inglewood, CA","dach":"fest","neutral":false,"temp":22.0,"wind":9.7,"boeen":16.2,"regen_wahrsch":3,"niederschlag":0.0,"schnee":0.0,"markierung":[]},
 {"id":401873137,"woche":15,"kickoff":"2026-12-20T21:25Z","tbd":false,"heim":"LV","gast":"DEN","stadion":"Allegiant Stadium","ort":"Las Vegas, NV","dach":"fest","neutral":false,"temp":16.1,"wind":7.8,"boeen":16.9,"regen_wahrsch":0,"niederschlag":0.0,"schnee":0.0,"markierung":[]},
 {"id":401873138,"woche":15,"kickoff":"2026-12-21T01:20Z","tbd":false,"heim":"MIN","gast":"DET","stadion":"U.S. Bank Stadium","ort":"Minneapolis, MN","dach":"fest","neutral":false,"temp":0.1,"wind":6.8,"boeen":25.2,"regen_wahrsch":0,"niederschlag":0.0,"schnee":0.0,"markierung":[]},
-{"id":401873139,"woche":15,"kickoff":"2026-12-22T01:15Z","tbd":false,"heim":"KC","gast":"NE","stadion":"GEHA Field at Arrowhead Stadium","ort":"Kansas City, MO","dach":"offen","neutral":false,"temp":13.0,"wind":30.5,"boeen":66.6,"regen_wahrsch":0,"niederschlag":0.0,"schnee":0.0,"markierung":["wind","boeen"]}
+{"id":401873139,"woche":15,"kickoff":"2026-12-22T01:15Z","tbd":false,"heim":"KC","gast":"NE","stadion":"GEHA Field at Arrowhead Stadium","ort":"Kansas City, MO","dach":"offen","neutral":false,"temp":12.9,"wind":32.3,"boeen":58.0,"regen_wahrsch":0,"niederschlag":0.0,"schnee":0.0,"markierung":["wind","boeen"]}
 ],
 "ist":[
 {"id":401872656,"woche":1,"kickoff":"2026-09-10T00:20Z","tbd":false,"heim":"SEA","gast":"NE","stadion":"Lumen Field","ort":"Seattle, WA","dach":"offen","neutral":false,"temp":21.6,"wind":6.3,"boeen":14.0,"niederschlag":0.0,"schnee":0.0,"markierung":[]},
