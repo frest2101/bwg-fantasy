@@ -12,7 +12,7 @@
 "K":{"2025":8.2,"2026":8.47}
 },
 "formel":"F = (n·r26 + 5·r25 + 5·1,00)/(n + 10); r = Z/Ligaschnitt der Position; Z = Ø Punkte je Spiel, die Spieler der Position gegen die Defense erzielt haben",
-"wochen":{"n1":15,"naechste3":[15,16,17],"rest":[],"sos_po":[15,16,17]},
+"wochen":{"n1":16,"naechste3":[16,17],"rest":[],"sos_po":[16,17]},
 "defenses":[
 {"id":1,"abbrev":"ATL","bye":11,"pos":{"QB":{"z25":24.98,"z26":28.52,"n":13,"r25":0.975,"r26":1.074,"f":1.037,"f_vorwoche":1.046,"delta":-0.01,"rang":14,"rang_vorwoche":11},"RB":{"z25":22.45,"z26":28.24,"n":13,"r25":0.982,"r26":1.25,"f":1.138,"f_vorwoche":1.107,"delta":0.031,"rang":3,"rang_vorwoche":5},"WR":{"z25":33.97,"z26":33.98,"n":13,"r25":1.073,"r26":1.027,"f":1.031,"f_vorwoche":1.046,"delta":-0.015,"rang":13,"rang_vorwoche":10},"TE":{"z25":10.02,"z26":13.11,"n":13,"r25":0.75,"r26":0.991,"f":0.94,"f_vorwoche":0.919,"delta":0.021,"rang":21,"rang_vorwoche":22},"K":{"z25":9.06,"z26":7.85,"n":13,"r25":1.104,"r26":0.926,"f":0.981,"f_vorwoche":0.966,"delta":0.015,"rang":17,"rang_vorwoche":17}}},
 {"id":2,"abbrev":"BUF","bye":7,"pos":{"QB":{"z25":19.02,"z26":24.65,"n":13,"r25":0.743,"r26":0.929,"f":0.904,"f_vorwoche":0.874,"delta":0.03,"rang":26,"rang_vorwoche":27},"RB":{"z25":26.62,"z26":22.64,"n":13,"r25":1.164,"r26":1.002,"f":1.037,"f_vorwoche":1.038,"delta":-0.001,"rang":10,"rang_vorwoche":11},"WR":{"z25":26.76,"z26":32.43,"n":13,"r25":0.846,"r26":0.981,"f":0.955,"f_vorwoche":0.923,"delta":0.032,"rang":24,"rang_vorwoche":26},"TE":{"z25":7.57,"z26":13.07,"n":13,"r25":0.567,"r26":0.988,"f":0.899,"f_vorwoche":0.905,"delta":-0.006,"rang":24,"rang_vorwoche":23},"K":{"z25":6.88,"z26":8.23,"n":13,"r25":0.838,"r26":0.971,"f":0.949,"f_vorwoche":0.965,"delta":-0.016,"rang":23,"rang_vorwoche":19}}},
