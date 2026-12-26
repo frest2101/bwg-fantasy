@@ -203,7 +203,8 @@
 {"id":"b733a83c-c39a-423b-b432-62a0c3ebc498","type":"ROSTER","team_id":8,"datum":1797571377874,"periode":15,"items":[{"type":"DROP","player_id":3068267,"name":"Austin Ekeler","from_team_id":8,"to_team_id":0,"in_app":true}]},
 {"id":"71d8b93a-28df-4b09-a183-fe65d078ee76","type":"FREEAGENT","team_id":8,"datum":1797722346541,"periode":15,"items":[{"type":"ADD","player_id":4372780,"name":"Tommy Tremble","from_team_id":0,"to_team_id":8,"in_app":true}]},
 {"id":"0e9fbccc-cf10-492f-a978-195a0b81b8ea","type":"WAIVER","team_id":1,"datum":1798013795108,"periode":16,"items":[{"type":"ADD","player_id":-16018,"name":"Saints D/ST","from_team_id":0,"to_team_id":1,"in_app":true},{"type":"DROP","player_id":4372519,"name":"Jashaun Corbin","from_team_id":1,"to_team_id":0,"in_app":true}]},
-{"id":"2be7f136-f6ed-4d09-9641-89ad6127b6e4","type":"WAIVER","team_id":5,"datum":1798013795109,"periode":16,"items":[{"type":"ADD","player_id":4601080,"name":"Raheim Sanders","from_team_id":0,"to_team_id":5,"in_app":true},{"type":"DROP","player_id":4715355,"name":"Darius Cooper","from_team_id":5,"to_team_id":0,"in_app":true}]}
+{"id":"2be7f136-f6ed-4d09-9641-89ad6127b6e4","type":"WAIVER","team_id":5,"datum":1798013795109,"periode":16,"items":[{"type":"ADD","player_id":4601080,"name":"Raheim Sanders","from_team_id":0,"to_team_id":5,"in_app":true},{"type":"DROP","player_id":4715355,"name":"Darius Cooper","from_team_id":5,"to_team_id":0,"in_app":true}]},
+{"id":"bd6e821a-559a-4d19-8add-b967295f6918","type":"FREEAGENT","team_id":1,"datum":1798306701649,"periode":16,"items":[{"type":"ADD","player_id":3929645,"name":"Juwan Johnson","from_team_id":0,"to_team_id":1,"in_app":true},{"type":"DROP","player_id":4360635,"name":"Chig Okonkwo","from_team_id":1,"to_team_id":0,"in_app":true}]}
 ],
 "aufstellungswechsel":{"1":78,"2":70,"3":37,"4":71,"5":89,"6":23,"7":55,"8":102,"9":88,"10":124}
 }
