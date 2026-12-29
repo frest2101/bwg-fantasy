@@ -208,5 +208,5 @@
 {"id":"d4341112-8dae-46e0-b3b4-430496fd9314","type":"FREEAGENT","team_id":8,"datum":1798321194264,"periode":16,"items":[{"type":"ADD","player_id":4568024,"name":"Josh Williams","from_team_id":0,"to_team_id":8,"in_app":true},{"type":"DROP","player_id":4427728,"name":"Bam Knight","from_team_id":8,"to_team_id":0,"in_app":true}]},
 {"id":"aa30cbc9-b193-4453-a565-908cf666b59f","type":"FREEAGENT","team_id":5,"datum":1798357139727,"periode":16,"items":[{"type":"ADD","player_id":4686728,"name":"Gunnar Helm","from_team_id":0,"to_team_id":5,"in_app":true},{"type":"DROP","player_id":4429086,"name":"Michael Mayer","from_team_id":5,"to_team_id":0,"in_app":true}]}
 ],
-"aufstellungswechsel":{"1":79,"2":70,"3":37,"4":71,"5":91,"6":23,"7":56,"8":102,"9":88,"10":124}
+"aufstellungswechsel":{"1":79,"2":70,"3":37,"4":71,"5":91,"6":23,"7":56,"8":103,"9":88,"10":124}
 }
