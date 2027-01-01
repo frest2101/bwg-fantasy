@@ -217,5 +217,5 @@
 {"id":"cfbf8e7c-4f09-49b0-9d23-a8e79cf80a5b","type":"FREEAGENT","team_id":2,"datum":1798716596127,"periode":17,"items":[{"type":"ADD","player_id":4570037,"name":"Terrance Ferguson","from_team_id":0,"to_team_id":2,"in_app":true},{"type":"DROP","player_id":-16024,"name":"Chargers D/ST","from_team_id":2,"to_team_id":0,"in_app":true}]},
 {"id":"cc67f4ea-0a26-4b9d-aa42-e2a98f4641eb","type":"FREEAGENT","team_id":2,"datum":1798716768438,"periode":17,"items":[{"type":"ADD","player_id":4429013,"name":"Tank Bigsby","from_team_id":0,"to_team_id":2,"in_app":true},{"type":"DROP","player_id":2991662,"name":"Mack Hollins","from_team_id":2,"to_team_id":0,"in_app":true}]}
 ],
-"aufstellungswechsel":{"1":81,"2":71,"3":37,"4":71,"5":91,"6":23,"7":57,"8":103,"9":88,"10":125}
+"aufstellungswechsel":{"1":81,"2":71,"3":37,"4":71,"5":92,"6":24,"7":57,"8":103,"9":88,"10":125}
 }
